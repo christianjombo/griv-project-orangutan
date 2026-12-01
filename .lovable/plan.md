@@ -1,93 +1,89 @@
-# Griv Phase 01 — Assessment and migration roadmap
+# Phase 02 — Core business hierarchy and domain foundation
 
-Nothing in the app changes in this phase. Findings marked **Verified** come from reading the code. Everything else is a proposal.
+This milestone is about data and structure. It adds no new workflows, changes no navigation and adds no real tenancy. Everything stays as browser simulation behind replaceable service boundaries, and none of it is backend security.
 
-## 1. Executive assessment
-Griv today is a high-fidelity, single-business **fintech and commerce prototype** for one merchant ("Nova Retail"). It has strong money tooling: balances, transactions, transfers, payouts, links, invoices, virtual accounts and cards. It also has a basic commerce layer: store, orders, products, inventory, POS, customers and suppliers. Almost all business data is simulated in the browser. The brand, design kit and shared simulated data are solid foundations. The organisation hierarchy, multi-product structure, scoped staff access and feature activation do not exist yet. Readiness: **good for the money and commerce parts; early for the platform structure.**
-
-## 2. Current architecture inventory (Verified)
-- TanStack Start + React, file routes in `src/routes` (~45 pages). One app shell (`AppShell`) with a fixed menu: Home, Balances, Cards, Transactions, Payments group, Marketplace group, Grow, Settings, Previews (Merchant Groups) and Trashed.
-- Data: the seeded simulated dataset `src/lib/sim` covers ledger, accounts, links, invoices, orders, virtual accounts and POS, with Test and Live datasets. Settings, team and compliance data sit in separate in-memory demo stores (`src/lib/demo/settings/*`).
-- Lovable Cloud tables: `profiles`, `user_roles` and `ai_*` (AI threads, runs, audit) only. No business, location or staff tables.
-- Integrations: AI Gateway (Griv AI chat), pdf-lib invoices. No payment provider, email or inventory backend.
-
-## 3. Brand and design system (Verified, keep all of it)
-- Tokens in `src/styles.css`: Lava Orange, Blackwood, Winter Cream, Baby Yellow and Peridot, all oklch; Hanken Grotesk and JetBrains Mono.
-- `src/components/griv/kit`, `DashboardPage`, `status.ts` colours, `money.ts` formatting, `CurrencyLabel`, `MerchantBrand` and the MailerLite/MailerSend list patterns.
-- New product workspaces must reuse this kit. No new visual language.
-
-## 4. Organisation gap analysis
-| Canonical level | Today (Verified) |
-|---|---|
-| Organization | None (the merchant-group pages are only visual comparisons) |
-| Business | One implicit business (`businessStore` profile, a singleton) |
-| Location | Only `posLocationsStore` (POS settings), with a `perLocation` inventory flag that is off |
-| Business Unit | None |
-| Zone / Station | None (POS devices link to a location only) |
-| Legal entity | Mixed into the business profile (legalName, regNumber, tin, entityType) |
-
-Risk: every store assumes one business. Adding a hierarchy means adding scope ids to records such as the ledger, orders and inventory.
-
-## 5. Registration and onboarding gaps (Verified)
-`/onboarding` is a 7-step wizard. Its "business type" means **legal form** (Individual, Ltd, NGO and so on), plus a free-text industry. It also asks for payment methods and capabilities. Registration, verification and operation setup are mixed together. There is no per-operation setup, no adding a second business or operation, and no prerequisites. Verification states and documents exist in Settings. Target: separate legal registration, verification, operations (one or many products) and setup checklists driven by a configurable setup engine.
-
-## 6. Identity and permissions gaps (Verified)
-- Members have one **role** each. There are 7 system roles with resource.action permissions over 19 resources, plus optional balance-account access. Settings use `can()` checks, but only in the UI.
-- Missing: job functions separate from roles, assignments scoped to business, location or unit, one person holding several assignments, workspaces, and server enforcement. Cloud `user_roles` is used only for AI admin.
-
-## 7. Products and feature activation
-- No product or entitlement model exists. The menu is static. Onboarding "capabilities" are collected but gate nothing. The Merchant Groups preview shows sample sidebars and add-ons only.
-- **Club Uranium Bulk Payouts:** today payouts are a single-business flow with drafts that stay Pending, with no approval scope. The target needs four parts: (1) feature activation with eligibility and terms per business, (2) a scope covering the business and its funding accounts, (3) separate permissions for creating batches, approving and releasing, and (4) assignment to specific staff. Activation must not grant access on its own.
-
-## 8. Shared capabilities
-Already shared and worth keeping: ledger, money, tax rates, customers, catalog and inventory, approvals pattern, insights. To consolidate: POS locations and future locations become one Location entity. The products, catalog and online-store product lists become one Catalog. Payout and transfer approvals become one Approvals engine. Activity, AI audit and mutation logs become one Audit log.
-
-## 9. UX and navigation
-Keep `AppShell` and the current menu style. Add a context switcher at the top of the sidebar (Organization → Business → Location/Unit). Build the menu from the products and features enabled at that scope and the user's permissions. Add product workspaces (Serve, Retail and so on) as menu groups, with shared areas (Money, Catalog, People, Reports) always present. Add a Feature Marketplace inside Settings.
-
-## 10. Target architecture
+## 1. Domain entities and relationships
 ```text
-Identity (user) ─┬─ Assignment(job function, permission set, scope) ── Workspace
-                 │
-Organization? ── Business ─┬─ LegalEntity(s)
-                           ├─ ProductEnablement(product, status)
-                           ├─ FeatureActivation(feature, scope, terms)
-                           └─ Location ── BusinessUnit(product) ── Zone/Station
-Shared services: Catalog · Inventory(owner + stock location) · Payments/Ledger
-                 · Finance · Approvals · Audit · Notifications · Reporting
+Organization? ─< Business >─< LegalRelationship >─ LegalEntity
+                   │                                     │
+                   ├─< Location ─< Operation (Business Unit)
+                   │      │            ├─< Zone ─< Zone (nested, e.g. VIP)
+                   │      │            └─< ProductEnablement(product, status)
+                   │      └─< Resource(kind: register | station | stock_location | room | equipment,
+                   │                   operationId?, zoneId?)
+                   └─< AccountUsage(accountId, scope, purpose) >── BalanceAccount ── holder: LegalEntity
 ```
-Every operational record carries `businessId` and an optional `locationId`/`unitId`. Inventory ownership and stock location are separate fields.
+- **Organization**: optional grouping. `Business.organizationId` can be null. It owns no funds, legal identity or stock.
+- **Business**: brand or operating identity, with `primaryLegalEntityId` kept for convenience and full links in `LegalRelationship`.
+- **LegalEntity**: `{ id, legalName, entityType, regNumber?, regAuthority?, tin?, country, fictional }`. `LegalRelationship { businessId, legalEntityId, role: "owner" | "operator", primary }` allows many-to-many links.
+- **Location**: a site or branch `{ id, businessId, name, address, city, state, country, status }`.
+- **Operation** (Business Unit; shown to merchants as "Operations"): `{ id, businessId, locationId, name, operationType, config, status: draft | active | paused | closed }`. Operation types include `retail_store`, `restaurant`, `bar_lounge`, `nightclub`, `lodging`, `online_store` and others.
+- **ProductEnablement**: `{ operationId, product: serve | retail | stay | store | …, role: primary | integration, status }`. This is how one operation can use several products. The feature activation engine comes later.
+- **Zone**: a customer or service area, with optional `parentZoneId`, owned by one operation.
+- **Resource**: a register, station (fulfilment or work area), stock location, room or equipment. These are never operations. A resource always has a `locationId` and may have an `operationId` and `zoneId`.
 
-## 11. Migration roadmap
-| Phase | Scope | Depends on | Risk |
-|---|---|---|---|
-| 02 | Hierarchy in the simulated dataset + scope ids on records | — | Medium (touches every store) |
-| 03 | Job functions, permission sets, scoped assignments | 02 | Medium |
-| 04 | Split registration / verification / operation setup | 02 | Low–Med |
-| 05 | Product + feature entitlements, marketplace, Bulk Payouts | 02, 03 | Medium |
-| 06 | Context switcher, dynamic menu, workspaces | 02, 05 | Medium |
-| 07 | Consolidate catalog, locations, approvals, audit | 02 | Medium |
-| 08 | Product workflows (Serve, Retail, Stay…) | 06, 07 | Per product |
-| 09–10 | Cross-product flows, validation, moving to Cloud | all | High |
+## 2. Financial ownership
+- Add `holderLegalEntityId` to each `BalanceAccount` through a hierarchy adapter map, keyed by the existing account id. The account records themselves stay unchanged.
+- `AccountUsage { accountId, businessId, locationId?, operationId?, purpose: "collections" | "payouts" | "reporting" }` grants allowed use or reporting context only, never ownership.
+- Ownership is never derived from an operation id or an organization. The ledger is not rewritten. Scope is resolved by an adapter: a ledger entry links to its account, the account to its holder, and usage gives the business context.
 
-## 12. Decisions requiring review
-1. Keep the hierarchy in browser simulation for now, or move it into Lovable Cloud tables in Phase 02 (this requires real sign-in for merchants).
-2. Is a Business Unit always tied to one product, or can it host several?
-3. Is legal entity owned by Business, or shared across businesses in an Organization?
-4. Does a balance account belong to Business or Legal entity?
-5. How do the existing 7 roles map to new permission sets (kept as templates or replaced)?
-6. Are there separate Test/Live datasets per business, or one per Organization?
-7. What happens to the Merchant Groups preview once real workspaces exist?
+## 3. Operational scope contracts (adapters, no record rewrite)
+| Domain | Scope |
+|---|---|
+| Ledger entry | via account (holder + usage); unchanged rows |
+| Payout | account holder + funding account + initiating business; authorised employee field reserved |
+| Customer | business level |
+| Order (online) | business + `online_store` operation |
+| POS receipt | business + location + operation + register resource |
+| Product / catalog | business level |
+| Inventory stock | stock owner (business) + stock location resource |
+| Invoice / payment link | business (+ optional operation) |
+| Virtual account | holder legal entity + business usage |
+Each contract is a typed function, `scopeOf<Domain>(record)`, in `src/lib/hierarchy/scope.ts`. Nova records resolve to Nova by default, without new fields.
 
-## 13. Immediate next step (Phase 02, first milestone)
-Add the hierarchy to the simulated dataset only, with no UI redesign:
-- New sim entities: Organization (optional), Business, LegalEntity, Location, BusinessUnit, Zone/Station. Seed scenarios: Nova Retail (today's business, so nothing breaks), Eni Stores, Club Uranium and a multi-business owner.
-- Add `businessId` (and `locationId`/`unitId` where relevant) to ledger, orders, POS, inventory and accounts. Today's records map to Nova Retail.
-- Turn POS locations into Locations.
-- Add tests for referential integrity, single-business compatibility and determinism.
-- A read-only "Business structure" page in Settings to inspect the tree.
+## 4. POS locations versus stock locations (mapping decisions)
+Today `posLocationsStore` (`loc_1` Lekki flagship, `loc_2` Ikeja mall kiosk) holds **sites with staff counts**, and `posDevicesStore` holds **registers**. Mapping:
+- `loc_1` and `loc_2` become Nova **Locations**, keeping the same ids.
+- POS devices (`dev_*`) become **Register resources** that point to those Locations. The POS settings stores stay as they are, and an adapter maps between them.
+- No stock locations exist today (`perLocation: false`). Each Nova Location gets one seeded "Main store" **stock location**, and current stock is attributed to the Lekki one by the adapter.
+- This mapping is recorded in `src/lib/sim/AGENTS.md`.
 
-## Technical details
-- Extend `src/lib/sim/dataset.ts` with `hierarchy.ts`. Keep all existing ids and base records first so the current tests stay green.
-- Default scope = Nova Retail, so every existing page keeps working unchanged until Phase 06 adds the switcher.
-- Record the hierarchy rules in `src/lib/sim/AGENTS.md`.
+## 5. Seeded scenarios (all new ones marked fictional)
+- **Nova Retail** (default, no organization). Its legal entity is built from the existing `businessStore` fields (Nova Retail Limited, RC 1849302, TIN unchanged). Locations: Lekki flagship (operations: Retail store, Online store) and Ikeja kiosk (Retail store). The existing accounts are held by Nova Retail Limited.
+- **Eni Stores**, Uyo, Akwa Ibom, with one location and four operations: Supermarket (retail, Retail product), Restaurant (Serve), Bar & Lounge (Serve) with a **VIP zone**, and Nightclub (Serve). Resources: checkout registers, kitchen station, bar station, backroom and bar store stock locations. No legal entity is invented: `legalRelationships` is empty and the UI shows "Legal entity not provided".
+- **Club Uranium**: a nightclub business with operations Main floor and Rooftop lounge (Serve), zones VIP and Dance floor, and bar stations. It belongs to the portfolio organization. Bulk Payouts is not enabled and appears only as a future feature placeholder in data comments, never as a fintech registration.
+- **Portfolio organization** ("Okon Hospitality Group", fictional) groups Club Uranium and a fictional hotel business (Lodging via Stay, plus Hotel Restaurant via Serve with a Stay folio integration enablement). Nova Retail stays outside it, showing a business with no organization.
+- Generated deterministically, identical in Test and Live, and kept out of every financial collection. New businesses get no ledger or financial rows, so balances and Insights don't change.
+
+## 6. New modules and boundaries
+- `src/lib/hierarchy/model.ts`: pure types and validators (no stores).
+- `src/lib/hierarchy/seed.ts`: deterministic seed (Nova from base data, plus fictional scenarios).
+- `src/lib/hierarchy/repository.ts`: `HierarchyRepository` interface (`listBusinesses`, `getBusiness`, `locationsOf`, `operationsOf`, `zonesOf`, `resourcesOf`, `legalEntitiesOf`, `accountHolder`, `accountUsage`) plus `simHierarchyRepository`, which reads `getDataset(env).hierarchy`. A future Cloud repository implements the same interface.
+- `src/lib/hierarchy/service.ts`: `validateHierarchy()` rejects invalid links (an operation's location from another business, a zone whose operation is in another business, a resource on a foreign location, an account used outside the holder's linked businesses), plus `defaultBusinessId()` returning Nova and the `scopeOf*` adapters.
+- `src/lib/sim/dataset.ts`: add the `hierarchy` field, appended without changing existing collections.
+- Settings: add a `business-structure` entry to `src/lib/settings/registry.ts` and a page `src/components/griv/settings/pages/BusinessStructure.tsx`. It is a read-only tree (Organization → Business → Location → Operations → Zones/Resources) with a legal entity panel and an account holder/usage panel, built from the existing settings UI and kit, and labelled "Sample structure — fictional businesses".
+
+## 7. Existing files affected
+- `src/lib/sim/dataset.ts` (add field), `src/lib/settings/registry.ts` (one entry), `src/components/griv/settings/pages/index.tsx` (register the page), `src/lib/sim/AGENTS.md` (rules).
+- Read only, never changed: `accounts.ts`, `ledger.ts`, `payouts.ts`, `pos.ts`, `settings/commerce.ts`, `settings/business.ts`, `catalog.ts`, `inventory.ts`, `orders.ts`, `customers.ts`. They are adapted through the scope functions, so no record fields change in this milestone.
+
+## 8. Legacy compatibility
+- All existing ids, stores, routes and pages stay untouched. With no current scope, everything resolves to Nova.
+- The Merchant Groups preview is unchanged.
+
+## 9. Tests (new `src/test/hierarchy.test.ts`, plus a baseline)
+- Step 0 baseline: run the full suite and record the count (currently 215) and snapshot hashes of Nova ledger, order, POS and inventory ids for Test and Live.
+- New tests: optional organization; business→location; location→operation; zone/station ownership (VIP belongs to Bar & Lounge); several operations per location (Eni has 4); several businesses per organization; Nova has no organization; explicit legal relationships (Nova = RC 1849302, Eni has none); default context = Nova; referential integrity; determinism; Test/Live isolation; Nova financial collections identical to the baseline; validator rejects cross-business locations, zones, resources and account usage.
+
+## 10. Implementation sequence (each step reviewable)
+1. Baseline tests and fingerprints.
+2. `model.ts` + validators + tests.
+3. `seed.ts` + dataset field + integrity and scenario tests.
+4. Repository + service + `scopeOf*` adapters + tests.
+5. Read-only Business Structure settings page, checked in the browser.
+6. AGENTS.md rules, roadmap update.
+
+## 11. Risks
+- Generator ordering: adding the hierarchy after commerce must not shift seeded random values. It uses a separate seeded stream, which the baseline fingerprints test.
+- Duplicate truth: Nova's legal data is in both `businessStore` and the legal entity. The seed reads from the store's initial values, and edits stay in Settings until a later phase.
+- People may read browser scoping as security, so the code and the page state that it is a preview only.
