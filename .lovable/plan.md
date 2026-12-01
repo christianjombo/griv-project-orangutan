@@ -87,3 +87,13 @@ Today `posLocationsStore` (`loc_1` Lekki flagship, `loc_2` Ikeja mall kiosk) hol
 - Generator ordering: adding the hierarchy after commerce must not shift seeded random values. It uses a separate seeded stream, which the baseline fingerprints test.
 - Duplicate truth: Nova's legal data is in both `businessStore` and the legal entity. The seed reads from the store's initial values, and edits stay in Settings until a later phase.
 - People may read browser scoping as security, so the code and the page state that it is a preview only.
+
+## 12. Approved refinements
+- **Three separate financial concepts.** Ownership: `holderLegalEntityId`. Usage: `AccountUsage`. Attribution: `TransactionOrigin { entryId, businessId, operationId?, resourceId?, basis: "legacy_mapping" | "recorded" } | { entryId, status: "unresolved" }`. Origin is never inferred from the holder or from usage. Legacy Nova entries resolve only through explicit mappings: links, invoices, orders, POS and virtual accounts point to Nova operations, and everything else stays `unresolved`. The future origin contract lives in `scope.ts`, and the ledger is not rewritten.
+- **Legal consistency.** Nova's legal entity is a read-only view built from `businessStore`, not a second editable copy. AGENTS.md records that it will later move to one authoritative LegalEntity source. Fictional businesses have no legal entity and show "Legal registration incomplete".
+- **Resources.** Typed references only (`register | station | stock_location | room | equipment`) with scoped parents, with no generic config blob and no room, stock-ledger, drawer or fulfilment behaviour.
+- **Validator** additionally rejects: nested zones with mismatched operations, zone cycles, resources whose operation is outside their location, resources whose zone is outside their operation, legal relationships pointing at missing businesses or entities, duplicate primary legal relationships, invalid account holders, usage by a business not linked to the holder, enablements for missing operations or unsupported products, and more than one primary enablement per operation.
+- **Isolation.** The repository returns frozen deep copies per environment, and the tests show that changing one environment's result leaves the other unchanged. Live is labelled simulated.
+- **Hotel** business in the portfolio has Accommodation (Stay) and Restaurant (Serve, primary, with a Stay folio integration enablement).
+- Fictional businesses get no financial records.
+- **Completion report** covers files, entities, demo tree, adapters, ownership/usage/attribution, validation rules, baseline vs final test counts, deviations, technical debt and a screenshot of the Business Structure page. Phase 03 does not start automatically.
