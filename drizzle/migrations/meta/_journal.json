@@ -1,5 +1,13 @@
 {
   "version": "7",
   "dialect": "postgresql",
-  "entries": []
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1796125388788,
+      "tag": "0000_griv_account_business_registration",
+      "breakpoints": true
+    }
+  ]
 }

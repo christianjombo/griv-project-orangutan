@@ -276,12 +276,241 @@ export type Database = {
           },
         ]
       }
+      griv_businesses: {
+        Row: {
+          category: string
+          category_details: NonNullable<Json>
+          city: string
+          country: string
+          created_at: string
+          id: string
+          legal_form: string
+          name: string
+          organization_name: string | null
+          owner_user_id: string
+          registration_number: string
+          requested_capabilities: string[]
+          verification_requirements: string[]
+          verification_status: string
+        }
+        ComputedFields: never
+        Insert: {
+          category: string
+          category_details?: NonNullable<Json>
+          city: string
+          country: string
+          created_at?: string
+          id?: string
+          legal_form: string
+          name: string
+          organization_name?: string | null
+          owner_user_id: string
+          registration_number?: string
+          requested_capabilities?: string[]
+          verification_requirements?: string[]
+          verification_status?: string
+        }
+        Update: {
+          category?: string
+          category_details?: NonNullable<Json>
+          city?: string
+          country?: string
+          created_at?: string
+          id?: string
+          legal_form?: string
+          name?: string
+          organization_name?: string | null
+          owner_user_id?: string
+          registration_number?: string
+          requested_capabilities?: string[]
+          verification_requirements?: string[]
+          verification_status?: string
+        }
+        Relationships: []
+      }
+      griv_invitations: {
+        Row: {
+          accepted_at: string | null
+          accepted_by_user_id: string | null
+          business_id: string
+          created_at: string
+          id: string
+          invited_by_user_id: string
+          invitee_email: string
+          invitee_name: string
+          operation_ids: string[]
+          role: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          accepted_at?: string | null
+          accepted_by_user_id?: string | null
+          business_id: string
+          created_at?: string
+          id?: string
+          invited_by_user_id: string
+          invitee_email: string
+          invitee_name: string
+          operation_ids?: string[]
+          role: string
+          status?: string
+        }
+        Update: {
+          accepted_at?: string | null
+          accepted_by_user_id?: string | null
+          business_id?: string
+          created_at?: string
+          id?: string
+          invited_by_user_id?: string
+          invitee_email?: string
+          invitee_name?: string
+          operation_ids?: string[]
+          role?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "griv_invitations_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "griv_businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      griv_locations: {
+        Row: {
+          address: string
+          business_id: string
+          created_at: string
+          id: string
+          name: string
+        }
+        ComputedFields: never
+        Insert: {
+          address: string
+          business_id: string
+          created_at?: string
+          id?: string
+          name: string
+        }
+        Update: {
+          address?: string
+          business_id?: string
+          created_at?: string
+          id?: string
+          name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "griv_locations_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "griv_businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      griv_memberships: {
+        Row: {
+          business_id: string
+          created_at: string
+          display_name: string
+          email: string
+          id: string
+          operation_ids: string[]
+          role: string
+          status: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          business_id: string
+          created_at?: string
+          display_name: string
+          email: string
+          id?: string
+          operation_ids?: string[]
+          role: string
+          status?: string
+          user_id: string
+        }
+        Update: {
+          business_id?: string
+          created_at?: string
+          display_name?: string
+          email?: string
+          id?: string
+          operation_ids?: string[]
+          role?: string
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "griv_memberships_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "griv_businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      griv_operations: {
+        Row: {
+          business_id: string
+          category: string
+          created_at: string
+          id: string
+          location_id: string
+          name: string
+          setup: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          business_id: string
+          category: string
+          created_at?: string
+          id?: string
+          location_id: string
+          name: string
+          setup?: NonNullable<Json>
+        }
+        Update: {
+          business_id?: string
+          category?: string
+          created_at?: string
+          id?: string
+          location_id?: string
+          name?: string
+          setup?: NonNullable<Json>
+        }
+        Relationships: [
+          {
+            foreignKeyName: "griv_operations_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "griv_businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "griv_operations_location_id_fkey"
+            columns: ["location_id"]
+            isOneToOne: false
+            referencedRelation: "griv_locations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string | null
           created_at: string
           display_name: string
           id: string
+          job_title: string
+          phone: string
           preferences: NonNullable<Json>
         }
         ComputedFields: never
@@ -290,6 +519,8 @@ export type Database = {
           created_at?: string
           display_name?: string
           id: string
+          job_title?: string
+          phone?: string
           preferences?: NonNullable<Json>
         }
         Update: {
@@ -297,6 +528,8 @@ export type Database = {
           created_at?: string
           display_name?: string
           id?: string
+          job_title?: string
+          phone?: string
           preferences?: NonNullable<Json>
         }
         Relationships: []
@@ -336,7 +569,64 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      accept_griv_invitation: {
+        Args: { _invitation_id: string }
+        Returns: {
+          business_id: string
+          first_operation_id: string
+        }[]
+      }
+      get_my_griv_invitations: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          business_city: string
+          business_country: string
+          business_id: string
+          business_name: string
+          created_at: string
+          id: string
+          invitee_email: string
+          invitee_name: string
+          operation_ids: string[]
+          operation_names: string[]
+          role: string
+          status: string
+        }[]
+      }
+      griv_can_manage_business: {
+        Args: { _business_id: string; _user_id: string }
+        Returns: boolean
+      }
+      griv_can_view_business: {
+        Args: { _business_id: string; _user_id: string }
+        Returns: boolean
+      }
+      griv_can_view_operation: {
+        Args: { _business_id: string; _operation_id: string; _user_id: string }
+        Returns: boolean
+      }
+      register_griv_business: {
+        Args: {
+          _category: string
+          _category_details: Json
+          _city: string
+          _country: string
+          _legal_form: string
+          _location_address: string
+          _location_name: string
+          _name: string
+          _operations: Json
+          _organization_name: string
+          _registration_number: string
+          _requested_capabilities: string[]
+          _verification_requirements: string[]
+        }
+        Returns: {
+          business_id: string
+          first_operation_id: string
+          location_id: string
+        }[]
+      }
     }
     Enums: {
       [_ in never]: never

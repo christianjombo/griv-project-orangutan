@@ -49,7 +49,8 @@
 - [x] Business feature requests and independent simulated eligibility; no financial execution.
 - [x] Compliance contexts and separate simulated business review requests.
 - [x] API applications, scope-specific justification/review/revocation, restricted Pharmacy requests and separate Live eligibility; configured-only webhooks.
-- [ ] Production identity, emailed invitations, authoritative permissions and durable multi-user business persistence — blocked on agreed backend authorization design and integration.
+- [x] Separated Account creation (`/auth`), authenticated Business Registration (`/businesses/new` with dynamic category/legal-form/jurisdiction/intended-operations/capabilities/verification rules), Invited Employee acceptance (`/invitations`), and isolated Demo/Training exploration (`/explore`), backed by Lovable Cloud Auth + RLS tables (`profiles` with phone & job title, `griv_businesses`, `griv_locations`, `griv_operations`, `griv_memberships`, `griv_invitations`).
+- [ ] Automated invitation email delivery — invitations persist and accept via `/invitations`, while transactional email sending awaits email domain setup.
 - [ ] Authoritative jurisdiction requirements, evidence uploads and regulatory review — blocked on verified requirements and review service.
 - [ ] Working API credentials, real webhooks, usage logs and Live financial processing — blocked on secure issuing/execution services.
 - [ ] Detailed product operations and shared financial/inventory execution — waiting for individual product specifications; deliberately not started.

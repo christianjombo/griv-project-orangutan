@@ -1,11 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Register } from "@/components/griv/rebuild/Register";
+import { RegisterHub } from "@/components/griv/rebuild/RegisterHub";
 import { platformHead } from "@/lib/sim/rebuild/head";
 export const Route = createFileRoute("/register")({
   head: () =>
     platformHead(
-      "Create your business",
-      "Start an isolated Griv training profile, register your business and configure your first operation.",
+      "Get started with Griv",
+      "Choose between creating a Griv account, registering a business under your account, or exploring Griv with fictional Demo data.",
     ),
-  component: Register,
+  component: RegisterHub,
 });

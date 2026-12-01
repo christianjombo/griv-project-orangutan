@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AiRouteImport } from './routes/ai'
+import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BalancesRouteImport } from './routes/balances'
 import { Route as BalancesOldRouteImport } from './routes/balances-old'
 import { Route as CardsRouteImport } from './routes/cards'
@@ -18,8 +19,10 @@ import { Route as CheckoutDemoRouteImport } from './routes/checkout-demo'
 import { Route as CreditRouteImport } from './routes/credit'
 import { Route as CustomersRouteImport } from './routes/customers'
 import { Route as DashboardRouteImport } from './routes/dashboard'
+import { Route as ExploreRouteImport } from './routes/explore'
 import { Route as InsightsRouteImport } from './routes/insights'
 import { Route as InventoryRouteImport } from './routes/inventory'
+import { Route as InvitationsRouteImport } from './routes/invitations'
 import { Route as InvoicesRouteImport } from './routes/invoices'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
@@ -31,6 +34,7 @@ import { Route as PayoutsRouteImport } from './routes/payouts'
 import { Route as PosRouteImport } from './routes/pos'
 import { Route as ProductsRouteImport } from './routes/products'
 import { Route as RegisterRouteImport } from './routes/register'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SetupCompleteRouteImport } from './routes/setup-complete'
 import { Route as SuppliersRouteImport } from './routes/suppliers'
@@ -40,9 +44,12 @@ import { Route as VerifyRouteImport } from './routes/verify'
 import { Route as VirtualAccountsRouteImport } from './routes/virtual-accounts'
 import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as WorkspaceRouteImport } from './routes/workspace'
+import { Route as AccountWelcomeRouteImport } from './routes/account.welcome'
 import { Route as AiIndexRouteImport } from './routes/ai.index'
 import { Route as AiThreadIdRouteImport } from './routes/ai.$threadId'
 import { Route as ApiAiChatRouteImport } from './routes/api/ai-chat'
+import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
+import { Route as BusinessesNewRouteImport } from './routes/businesses.new'
 import { Route as CardsIndexRouteImport } from './routes/cards.index'
 import { Route as CardsCardIdRouteImport } from './routes/cards.$cardId'
 import { Route as InvoicesIndexRouteImport } from './routes/invoices.index'
@@ -74,6 +81,11 @@ const IndexRoute = IndexRouteImport.update({
 const AiRoute = AiRouteImport.update({
   id: '/ai',
   path: '/ai',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BalancesRoute = BalancesRouteImport.update({
@@ -111,6 +123,11 @@ const DashboardRoute = DashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ExploreRoute = ExploreRouteImport.update({
+  id: '/explore',
+  path: '/explore',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const InsightsRoute = InsightsRouteImport.update({
   id: '/insights',
   path: '/insights',
@@ -119,6 +136,11 @@ const InsightsRoute = InsightsRouteImport.update({
 const InventoryRoute = InventoryRouteImport.update({
   id: '/inventory',
   path: '/inventory',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InvitationsRoute = InvitationsRouteImport.update({
+  id: '/invitations',
+  path: '/invitations',
   getParentRoute: () => rootRouteImport,
 } as any)
 const InvoicesRoute = InvoicesRouteImport.update({
@@ -176,6 +198,11 @@ const RegisterRoute = RegisterRouteImport.update({
   path: '/register',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SettingsRoute = SettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
@@ -221,6 +248,11 @@ const WorkspaceRoute = WorkspaceRouteImport.update({
   path: '/workspace',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AccountWelcomeRoute = AccountWelcomeRouteImport.update({
+  id: '/account/welcome',
+  path: '/account/welcome',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AiIndexRoute = AiIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -234,6 +266,16 @@ const AiThreadIdRoute = AiThreadIdRouteImport.update({
 const ApiAiChatRoute = ApiAiChatRouteImport.update({
   id: '/api/ai-chat',
   path: '/api/ai-chat',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthCallbackRoute = AuthCallbackRouteImport.update({
+  id: '/callback',
+  path: '/callback',
+  getParentRoute: () => AuthRoute,
+} as any)
+const BusinessesNewRoute = BusinessesNewRouteImport.update({
+  id: '/businesses/new',
+  path: '/businesses/new',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CardsIndexRoute = CardsIndexRouteImport.update({
@@ -350,6 +392,7 @@ const PaymentLinksLinkIdEditRoute = PaymentLinksLinkIdEditRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/ai': typeof AiRouteWithChildren
+  '/auth': typeof AuthRouteWithChildren
   '/balances': typeof BalancesRoute
   '/balances-old': typeof BalancesOldRoute
   '/cards': typeof CardsRouteWithChildren
@@ -357,8 +400,10 @@ export interface FileRoutesByFullPath {
   '/credit': typeof CreditRoute
   '/customers': typeof CustomersRoute
   '/dashboard': typeof DashboardRoute
+  '/explore': typeof ExploreRoute
   '/insights': typeof InsightsRoute
   '/inventory': typeof InventoryRoute
+  '/invitations': typeof InvitationsRoute
   '/invoices': typeof InvoicesRouteWithChildren
   '/login': typeof LoginRoute
   '/onboarding': typeof OnboardingRoute
@@ -370,6 +415,7 @@ export interface FileRoutesByFullPath {
   '/pos': typeof PosRoute
   '/products': typeof ProductsRoute
   '/register': typeof RegisterRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/settings': typeof SettingsRouteWithChildren
   '/setup-complete': typeof SetupCompleteRoute
   '/suppliers': typeof SuppliersRoute
@@ -379,8 +425,11 @@ export interface FileRoutesByFullPath {
   '/virtual-accounts': typeof VirtualAccountsRoute
   '/welcome': typeof WelcomeRoute
   '/workspace': typeof WorkspaceRouteWithChildren
+  '/account/welcome': typeof AccountWelcomeRoute
   '/ai/$threadId': typeof AiThreadIdRoute
   '/api/ai-chat': typeof ApiAiChatRoute
+  '/auth/callback': typeof AuthCallbackRoute
+  '/businesses/new': typeof BusinessesNewRoute
   '/cards/$cardId': typeof CardsCardIdRoute
   '/invoices/$invoiceId': typeof InvoicesInvoiceIdRoute
   '/invoices/new': typeof InvoicesNewRoute
@@ -407,14 +456,17 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRouteWithChildren
   '/balances': typeof BalancesRoute
   '/balances-old': typeof BalancesOldRoute
   '/checkout-demo': typeof CheckoutDemoRoute
   '/credit': typeof CreditRoute
   '/customers': typeof CustomersRoute
   '/dashboard': typeof DashboardRoute
+  '/explore': typeof ExploreRoute
   '/insights': typeof InsightsRoute
   '/inventory': typeof InventoryRoute
+  '/invitations': typeof InvitationsRoute
   '/login': typeof LoginRoute
   '/onboarding': typeof OnboardingRoute
   '/online-store': typeof OnlineStoreRoute
@@ -424,6 +476,7 @@ export interface FileRoutesByTo {
   '/pos': typeof PosRoute
   '/products': typeof ProductsRoute
   '/register': typeof RegisterRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/setup-complete': typeof SetupCompleteRoute
   '/suppliers': typeof SuppliersRoute
   '/transactions': typeof TransactionsRoute
@@ -431,8 +484,11 @@ export interface FileRoutesByTo {
   '/verify': typeof VerifyRoute
   '/virtual-accounts': typeof VirtualAccountsRoute
   '/welcome': typeof WelcomeRoute
+  '/account/welcome': typeof AccountWelcomeRoute
   '/ai/$threadId': typeof AiThreadIdRoute
   '/api/ai-chat': typeof ApiAiChatRoute
+  '/auth/callback': typeof AuthCallbackRoute
+  '/businesses/new': typeof BusinessesNewRoute
   '/cards/$cardId': typeof CardsCardIdRoute
   '/invoices/$invoiceId': typeof InvoicesInvoiceIdRoute
   '/invoices/new': typeof InvoicesNewRoute
@@ -461,6 +517,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/ai': typeof AiRouteWithChildren
+  '/auth': typeof AuthRouteWithChildren
   '/balances': typeof BalancesRoute
   '/balances-old': typeof BalancesOldRoute
   '/cards': typeof CardsRouteWithChildren
@@ -468,8 +525,10 @@ export interface FileRoutesById {
   '/credit': typeof CreditRoute
   '/customers': typeof CustomersRoute
   '/dashboard': typeof DashboardRoute
+  '/explore': typeof ExploreRoute
   '/insights': typeof InsightsRoute
   '/inventory': typeof InventoryRoute
+  '/invitations': typeof InvitationsRoute
   '/invoices': typeof InvoicesRouteWithChildren
   '/login': typeof LoginRoute
   '/onboarding': typeof OnboardingRoute
@@ -481,6 +540,7 @@ export interface FileRoutesById {
   '/pos': typeof PosRoute
   '/products': typeof ProductsRoute
   '/register': typeof RegisterRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/settings': typeof SettingsRouteWithChildren
   '/setup-complete': typeof SetupCompleteRoute
   '/suppliers': typeof SuppliersRoute
@@ -490,8 +550,11 @@ export interface FileRoutesById {
   '/virtual-accounts': typeof VirtualAccountsRoute
   '/welcome': typeof WelcomeRoute
   '/workspace': typeof WorkspaceRouteWithChildren
+  '/account/welcome': typeof AccountWelcomeRoute
   '/ai/$threadId': typeof AiThreadIdRoute
   '/api/ai-chat': typeof ApiAiChatRoute
+  '/auth/callback': typeof AuthCallbackRoute
+  '/businesses/new': typeof BusinessesNewRoute
   '/cards/$cardId': typeof CardsCardIdRoute
   '/invoices/$invoiceId': typeof InvoicesInvoiceIdRoute
   '/invoices/new': typeof InvoicesNewRoute
@@ -521,6 +584,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/ai'
+    | '/auth'
     | '/balances'
     | '/balances-old'
     | '/cards'
@@ -528,8 +592,10 @@ export interface FileRouteTypes {
     | '/credit'
     | '/customers'
     | '/dashboard'
+    | '/explore'
     | '/insights'
     | '/inventory'
+    | '/invitations'
     | '/invoices'
     | '/login'
     | '/onboarding'
@@ -541,6 +607,7 @@ export interface FileRouteTypes {
     | '/pos'
     | '/products'
     | '/register'
+    | '/reset-password'
     | '/settings'
     | '/setup-complete'
     | '/suppliers'
@@ -550,8 +617,11 @@ export interface FileRouteTypes {
     | '/virtual-accounts'
     | '/welcome'
     | '/workspace'
+    | '/account/welcome'
     | '/ai/$threadId'
     | '/api/ai-chat'
+    | '/auth/callback'
+    | '/businesses/new'
     | '/cards/$cardId'
     | '/invoices/$invoiceId'
     | '/invoices/new'
@@ -578,14 +648,17 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/auth'
     | '/balances'
     | '/balances-old'
     | '/checkout-demo'
     | '/credit'
     | '/customers'
     | '/dashboard'
+    | '/explore'
     | '/insights'
     | '/inventory'
+    | '/invitations'
     | '/login'
     | '/onboarding'
     | '/online-store'
@@ -595,6 +668,7 @@ export interface FileRouteTypes {
     | '/pos'
     | '/products'
     | '/register'
+    | '/reset-password'
     | '/setup-complete'
     | '/suppliers'
     | '/transactions'
@@ -602,8 +676,11 @@ export interface FileRouteTypes {
     | '/verify'
     | '/virtual-accounts'
     | '/welcome'
+    | '/account/welcome'
     | '/ai/$threadId'
     | '/api/ai-chat'
+    | '/auth/callback'
+    | '/businesses/new'
     | '/cards/$cardId'
     | '/invoices/$invoiceId'
     | '/invoices/new'
@@ -631,6 +708,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/ai'
+    | '/auth'
     | '/balances'
     | '/balances-old'
     | '/cards'
@@ -638,8 +716,10 @@ export interface FileRouteTypes {
     | '/credit'
     | '/customers'
     | '/dashboard'
+    | '/explore'
     | '/insights'
     | '/inventory'
+    | '/invitations'
     | '/invoices'
     | '/login'
     | '/onboarding'
@@ -651,6 +731,7 @@ export interface FileRouteTypes {
     | '/pos'
     | '/products'
     | '/register'
+    | '/reset-password'
     | '/settings'
     | '/setup-complete'
     | '/suppliers'
@@ -660,8 +741,11 @@ export interface FileRouteTypes {
     | '/virtual-accounts'
     | '/welcome'
     | '/workspace'
+    | '/account/welcome'
     | '/ai/$threadId'
     | '/api/ai-chat'
+    | '/auth/callback'
+    | '/businesses/new'
     | '/cards/$cardId'
     | '/invoices/$invoiceId'
     | '/invoices/new'
@@ -690,6 +774,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AiRoute: typeof AiRouteWithChildren
+  AuthRoute: typeof AuthRouteWithChildren
   BalancesRoute: typeof BalancesRoute
   BalancesOldRoute: typeof BalancesOldRoute
   CardsRoute: typeof CardsRouteWithChildren
@@ -697,8 +782,10 @@ export interface RootRouteChildren {
   CreditRoute: typeof CreditRoute
   CustomersRoute: typeof CustomersRoute
   DashboardRoute: typeof DashboardRoute
+  ExploreRoute: typeof ExploreRoute
   InsightsRoute: typeof InsightsRoute
   InventoryRoute: typeof InventoryRoute
+  InvitationsRoute: typeof InvitationsRoute
   InvoicesRoute: typeof InvoicesRouteWithChildren
   LoginRoute: typeof LoginRoute
   OnboardingRoute: typeof OnboardingRoute
@@ -710,6 +797,7 @@ export interface RootRouteChildren {
   PosRoute: typeof PosRoute
   ProductsRoute: typeof ProductsRoute
   RegisterRoute: typeof RegisterRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   SettingsRoute: typeof SettingsRouteWithChildren
   SetupCompleteRoute: typeof SetupCompleteRoute
   SuppliersRoute: typeof SuppliersRoute
@@ -719,7 +807,9 @@ export interface RootRouteChildren {
   VirtualAccountsRoute: typeof VirtualAccountsRoute
   WelcomeRoute: typeof WelcomeRoute
   WorkspaceRoute: typeof WorkspaceRouteWithChildren
+  AccountWelcomeRoute: typeof AccountWelcomeRoute
   ApiAiChatRoute: typeof ApiAiChatRoute
+  BusinessesNewRoute: typeof BusinessesNewRoute
   MerchantGroupsGroupRoute: typeof MerchantGroupsGroupRoute
   MerchantGroupsCompareRoute: typeof MerchantGroupsCompareRoute
   OperationsOperationIdRoute: typeof OperationsOperationIdRoute
@@ -740,6 +830,13 @@ declare module '@tanstack/react-router' {
       path: '/ai'
       fullPath: '/ai'
       preLoaderRoute: typeof AiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/balances': {
@@ -791,6 +888,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/explore': {
+      id: '/explore'
+      path: '/explore'
+      fullPath: '/explore'
+      preLoaderRoute: typeof ExploreRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/insights': {
       id: '/insights'
       path: '/insights'
@@ -803,6 +907,13 @@ declare module '@tanstack/react-router' {
       path: '/inventory'
       fullPath: '/inventory'
       preLoaderRoute: typeof InventoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/invitations': {
+      id: '/invitations'
+      path: '/invitations'
+      fullPath: '/invitations'
+      preLoaderRoute: typeof InvitationsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/invoices': {
@@ -882,6 +993,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RegisterRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/settings': {
       id: '/settings'
       path: '/settings'
@@ -945,6 +1063,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkspaceRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/account/welcome': {
+      id: '/account/welcome'
+      path: '/account/welcome'
+      fullPath: '/account/welcome'
+      preLoaderRoute: typeof AccountWelcomeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/ai/': {
       id: '/ai/'
       path: '/'
@@ -964,6 +1089,20 @@ declare module '@tanstack/react-router' {
       path: '/api/ai-chat'
       fullPath: '/api/ai-chat'
       preLoaderRoute: typeof ApiAiChatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/callback': {
+      id: '/auth/callback'
+      path: '/callback'
+      fullPath: '/auth/callback'
+      preLoaderRoute: typeof AuthCallbackRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/businesses/new': {
+      id: '/businesses/new'
+      path: '/businesses/new'
+      fullPath: '/businesses/new'
+      preLoaderRoute: typeof BusinessesNewRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/cards/': {
@@ -1135,6 +1274,16 @@ const AiRouteChildren: AiRouteChildren = {
 
 const AiRouteWithChildren = AiRoute._addFileChildren(AiRouteChildren)
 
+interface AuthRouteChildren {
+  AuthCallbackRoute: typeof AuthCallbackRoute
+}
+
+const AuthRouteChildren: AuthRouteChildren = {
+  AuthCallbackRoute: AuthCallbackRoute,
+}
+
+const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)
+
 interface CardsRouteChildren {
   CardsCardIdRoute: typeof CardsCardIdRoute
   CardsIndexRoute: typeof CardsIndexRoute
@@ -1222,6 +1371,7 @@ const WorkspaceRouteWithChildren = WorkspaceRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AiRoute: AiRouteWithChildren,
+  AuthRoute: AuthRouteWithChildren,
   BalancesRoute: BalancesRoute,
   BalancesOldRoute: BalancesOldRoute,
   CardsRoute: CardsRouteWithChildren,
@@ -1229,8 +1379,10 @@ const rootRouteChildren: RootRouteChildren = {
   CreditRoute: CreditRoute,
   CustomersRoute: CustomersRoute,
   DashboardRoute: DashboardRoute,
+  ExploreRoute: ExploreRoute,
   InsightsRoute: InsightsRoute,
   InventoryRoute: InventoryRoute,
+  InvitationsRoute: InvitationsRoute,
   InvoicesRoute: InvoicesRouteWithChildren,
   LoginRoute: LoginRoute,
   OnboardingRoute: OnboardingRoute,
@@ -1242,6 +1394,7 @@ const rootRouteChildren: RootRouteChildren = {
   PosRoute: PosRoute,
   ProductsRoute: ProductsRoute,
   RegisterRoute: RegisterRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   SettingsRoute: SettingsRouteWithChildren,
   SetupCompleteRoute: SetupCompleteRoute,
   SuppliersRoute: SuppliersRoute,
@@ -1251,7 +1404,9 @@ const rootRouteChildren: RootRouteChildren = {
   VirtualAccountsRoute: VirtualAccountsRoute,
   WelcomeRoute: WelcomeRoute,
   WorkspaceRoute: WorkspaceRouteWithChildren,
+  AccountWelcomeRoute: AccountWelcomeRoute,
   ApiAiChatRoute: ApiAiChatRoute,
+  BusinessesNewRoute: BusinessesNewRoute,
   MerchantGroupsGroupRoute: MerchantGroupsGroupRoute,
   MerchantGroupsCompareRoute: MerchantGroupsCompareRoute,
   OperationsOperationIdRoute: OperationsOperationIdRoute,

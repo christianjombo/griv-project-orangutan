@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { usePlatform } from "@/lib/sim/rebuild/store";
+import { setPreferredMode } from "@/lib/account/auth";
 import {
   createBusiness,
   registrationFields,
@@ -35,10 +36,10 @@ export function Register() {
   const draft = state.draft;
   const set = (patch: Partial<Draft>) => update((s) => ({ ...s, draft: { ...s.draft, ...patch } }));
   const headings = [
-    "Your Griv workspace",
+    "Fictional training profile",
     "What kind of business?",
-    "A little about your business",
-    "Your first location & operation",
+    "Fictional business details",
+    "First fictional location & operation",
   ];
   const next = () => {
     setError("");
@@ -66,6 +67,7 @@ export function Register() {
     try {
       const id = `business_${crypto.randomUUID()}`;
       update((s) => createBusiness(s, s.draft, id));
+      setPreferredMode("demo");
       void navigate({ to: "/operations/$operationId", params: { operationId: `${id}_operation` } });
     } catch (e) {
       setError(e instanceof Error ? e.message : "Unable to create business.");
@@ -77,30 +79,43 @@ export function Register() {
         <Link to="/">
           <img src="/brand/primary.transparent.logo.png" alt="Griv" className="w-24" />
         </Link>
-        <Button
-          variant="ghost"
-          asChild
-          className="text-blackwood-foreground hover:bg-blackwood-foreground/10 hover:text-blackwood-foreground"
-        >
-          <Link to="/workspace">
-            <ArrowLeft />
-            Back to workspace
-          </Link>
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button
+            variant="ghost"
+            asChild
+            className="text-blackwood-foreground hover:bg-blackwood-foreground/10 hover:text-blackwood-foreground"
+          >
+            <Link to="/register">
+              <ArrowLeft />
+              All start options
+            </Link>
+          </Button>
+          <Button
+            variant="ghost"
+            asChild
+            className="text-blackwood-foreground hover:bg-blackwood-foreground/10 hover:text-blackwood-foreground"
+          >
+            <Link to="/workspace" onClick={() => setPreferredMode("demo")}>
+              Demo workspace
+            </Link>
+          </Button>
+        </div>
       </header>
       <div className="mx-auto grid max-w-6xl gap-10 px-6 py-10 md:grid-cols-[260px_1fr] md:gap-20 md:py-16">
         <aside>
-          <p className="text-xs uppercase tracking-widest text-muted-foreground">A NEW BEGINNING</p>
+          <p className="text-xs uppercase tracking-widest text-muted-foreground">
+            JOURNEY C · EXPLORE GRIV (DEMO)
+          </p>
           <h1 className="mt-4 text-3xl font-semibold">
-            Your business.
+            Explore Griv with
             <br />
-            Your way of working.
+            fictional data.
           </h1>
           <ol className="mt-10 space-y-6">
             {[
-              "Training identity",
+              "Fictional profile",
               "Business category",
-              "Business information",
+              "Fictional business info",
               "Location & operation",
             ].map((label, i) => (
               <li
@@ -119,13 +134,18 @@ export function Register() {
           <div className="mt-10 border-t pt-5">
             <div className="flex items-center gap-2 text-sm font-medium">
               <GraduationCap className="size-4" />
-              Training, not production
+              Demo / Training only
             </div>
             <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-              No password is collected. This profile and draft are saved in this browser only.
-              Secure account sign-in and verification are not connected to the rebuilt workspace
-              yet.
+              No real Griv account, credentials, verified legal entity, or financial service is
+              created here. Everything stays isolated in this browser.
             </p>
+            <Button variant="link" asChild className="mt-2 h-auto p-0 text-xs">
+              <Link to="/auth" search={{ mode: "signup" }}>
+                Create a real Griv account instead
+                <ArrowRight />
+              </Link>
+            </Button>
           </div>
         </aside>
         <section className="max-w-2xl">
@@ -140,10 +160,10 @@ export function Register() {
           <p className="mb-7 mt-2 text-sm text-muted-foreground">
             {
               [
-                "Start a fictional profile to explore Griv. No real account is created.",
+                "Enter a fictional name and email to explore the Demo/Training workspace. No real account is created.",
                 "Choose the category that best describes your first operation.",
                 "Relevant questions, without the unnecessary paperwork.",
-                "Shared business information stays with you as you add more operations.",
+                "Your fictional business stays isolated in browser Demo/Training storage.",
               ][draft.step]
             }
           </p>
@@ -333,7 +353,7 @@ export function Register() {
                 <span />
               )}
               <Button type="submit" size="lg">
-                {draft.step === 3 ? "Create business & continue" : "Continue"}
+                {draft.step === 3 ? "Create fictional business" : "Continue"}
                 <ArrowRight />
               </Button>
             </div>
