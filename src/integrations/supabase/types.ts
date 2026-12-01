@@ -276,6 +276,103 @@ export type Database = {
           },
         ]
       }
+      demo_sessions: {
+        Row: {
+          created_at: string
+          expires_at: string
+          id: string
+          last_accessed_at: string
+          revoked_at: string | null
+          tenant_id: string
+          token_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          expires_at: string
+          id?: string
+          last_accessed_at?: string
+          revoked_at?: string | null
+          tenant_id: string
+          token_hash: string
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string
+          id?: string
+          last_accessed_at?: string
+          revoked_at?: string | null
+          tenant_id?: string
+          token_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "demo_sessions_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "demo_tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      demo_tenants: {
+        Row: {
+          cleaned_at: string | null
+          cleanup_attempts: number
+          cleanup_status: string
+          company_name: string
+          created_at: string
+          duration_hours: number
+          expires_at: string
+          feature_availability: NonNullable<Json>
+          id: string
+          provisioning_status: string
+          request_fingerprint: string
+          requester_email: string
+          requester_name: string
+          revoked_at: string | null
+          state: NonNullable<Json>
+          template_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          cleaned_at?: string | null
+          cleanup_attempts?: number
+          cleanup_status?: string
+          company_name?: string
+          created_at?: string
+          duration_hours?: number
+          expires_at: string
+          feature_availability?: NonNullable<Json>
+          id?: string
+          provisioning_status?: string
+          request_fingerprint?: string
+          requester_email: string
+          requester_name: string
+          revoked_at?: string | null
+          state?: NonNullable<Json>
+          template_id: string
+        }
+        Update: {
+          cleaned_at?: string | null
+          cleanup_attempts?: number
+          cleanup_status?: string
+          company_name?: string
+          created_at?: string
+          duration_hours?: number
+          expires_at?: string
+          feature_availability?: NonNullable<Json>
+          id?: string
+          provisioning_status?: string
+          request_fingerprint?: string
+          requester_email?: string
+          requester_name?: string
+          revoked_at?: string | null
+          state?: NonNullable<Json>
+          template_id?: string
+        }
+        Relationships: []
+      }
       griv_businesses: {
         Row: {
           category: string
