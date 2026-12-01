@@ -37,6 +37,8 @@ import type { Invoice } from "@/lib/demo/invoice-model";
 import type { Order } from "@/lib/demo/order-model";
 import type { VirtualAccount } from "@/lib/demo/virtual-accounts";
 import type { Sale } from "@/lib/demo/pos";
+import type { HierarchySnapshot } from "@/lib/hierarchy/model";
+import { buildHierarchySeed } from "@/lib/hierarchy/seed";
 
 /** Payout fee schedule — defined here so the generator and the payouts module share it. */
 export const payoutFee = (amount: number, currency: Currency = "NGN") =>
@@ -70,6 +72,8 @@ export type SimDataset = {
   orders: Order[];
   virtualAccounts: VirtualAccount[];
   posSales: Sale[];
+  /** Phase 02 canonical business hierarchy (deterministic; never shifts Nova Retail financial data). */
+  hierarchy: HierarchySnapshot;
 };
 
 /* ------------------------------- name pools ------------------------------- */
@@ -669,6 +673,10 @@ export function generateDataset(env: SimEnv): SimDataset {
     orders: commerce.orders,
     virtualAccounts: commerce.virtualAccounts,
     posSales: commerce.posSales,
+    hierarchy: buildHierarchySeed(
+      env,
+      accounts.map((a) => a.id),
+    ),
   };
 }
 

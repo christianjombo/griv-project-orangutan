@@ -32,3 +32,10 @@
 - [x] 7. Migrate Invoices / Payment Links / Commerce (orders, POS, virtual accounts) onto sim-generated records with cross-references (ledger `linkId`/`invoiceId`/`orderId`)
 - [ ] Griv AI UI redesign from the brief (conversation-first layout, rich response components, contextual drawer)
 - [ ] Simulated AI actions that write mutation-log events (fund card, create invoice) with confirmation previews
+
+## Phase 02 — Core Business Hierarchy & Domain Foundation
+- [x] Domain model (`src/lib/hierarchy/model.ts`), deterministic seed (`seed.ts`), validator & service (`service.ts`), replaceable repository (`repository.ts`), and compatibility scope adapters (`scope.ts`)
+- [x] Keep unresolved operational attribution visible in legal-entity accounting totals (never invent attribution, never silently exclude)
+- [x] Wire `hierarchy` onto `SimDataset` without shifting Nova Retail seeded data or Test/Live isolation
+- [x] Read-only Business Structure page under Settings (`business-structure`)
+- [x] Comprehensive test suite (`src/test/hierarchy.test.ts`), baseline comparison, and browser verification

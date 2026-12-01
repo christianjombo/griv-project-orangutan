@@ -7,7 +7,7 @@ import type { LucideIcon } from "lucide-react";
 import {
   User, ShieldCheck, Mail, MonitorSmartphone, Building2, Palette, FileCheck2, Users, GitPullRequestArrow,
   CreditCard, Landmark, CalendarClock, Gauge, Percent, FileText, Link2, Store, Monitor, Boxes, Contact,
-  KeyRound, Webhook, Network, Puzzle, Terminal, History, ScrollText, UserPlus, AppWindow,
+  KeyRound, Webhook, Network, Puzzle, Terminal, History, ScrollText, UserPlus, AppWindow, FolderTree,
 } from "lucide-react";
 import type { Permission } from "@/lib/demo/settings/access";
 
@@ -51,6 +51,9 @@ export const SETTINGS: SettingEntry[] = [
   { slug: "business-profile", name: "Business profile", category: "business", icon: Building2, edit: "business_settings.manage",
     description: "Manage company details, registration information, business address, and public information.",
     keywords: ["company", "address", "registration", "rc number", "cac", "tin", "legal", "website", "support"] },
+  { slug: "business-structure", name: "Business structure", category: "business", icon: FolderTree, edit: null,
+    description: "Inspect organizations, businesses, locations, operations, zones, resources, legal entities, and account ownership (read-only).",
+    keywords: ["hierarchy", "organization", "business", "location", "operations", "business units", "zones", "stations", "resources", "legal entity", "structure"] },
   { slug: "branding", name: "Branding", category: "business", icon: Palette, edit: "business_settings.manage",
     description: "Customize business logos, colors, and customer-facing payment experiences.",
     keywords: ["logo", "color", "colour", "checkout", "receipt", "footer", "brand"] },

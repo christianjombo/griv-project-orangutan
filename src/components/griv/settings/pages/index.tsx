@@ -4,6 +4,7 @@ import { SecurityPage } from "./Security";
 import { CommunicationPage } from "./Communication";
 import { SessionsPage } from "./Sessions";
 import { BusinessProfilePage } from "./BusinessProfile";
+import { BusinessStructurePage } from "./BusinessStructure";
 import { BrandingPage } from "./Branding";
 import { CompliancePage } from "./Compliance";
 import { TeamPage } from "./Team";
@@ -20,6 +21,7 @@ export const SETTINGS_PAGES: Record<string, ComponentType> = {
   communication: CommunicationPage,
   sessions: SessionsPage,
   "business-profile": BusinessProfilePage,
+  "business-structure": BusinessStructurePage,
   branding: BrandingPage,
   compliance: CompliancePage,
   team: TeamPage,
