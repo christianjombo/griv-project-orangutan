@@ -71,25 +71,25 @@ export function RegisterHub() {
             </span>
             <div>
               <p className="text-sm font-semibold">
-                Test Griv Serve immediately — no sign-up required
+                Test Griv Serve &amp; Griv Retail immediately — no sign-up required
               </p>
               <p className="mt-0.5 text-xs text-muted-foreground">
-                Opens the fictional Eni Stores + Emmanuel VIP scenario with all 8 staff roles
-                (Floor, Bar, Kitchen, Cashier, Floor Mgr, Inventory, General Mgr, Finance) ready to
-                test in your browser.
+                Opens the fictional Eni Stores setup with all 8 Serve hospitality roles and all 8
+                Retail supermarket roles sharing one live stock ledger in your browser.
               </p>
             </div>
           </div>
           <div className="flex flex-wrap gap-2">
             <Button asChild>
               <Link to="/serve">
-                Test Griv Serve immediately
+                Test Griv Serve
                 <ArrowRight />
               </Link>
             </Button>
-            <Button variant="outline" asChild>
-              <Link to="/serve/$workspace" params={{ workspace: "floor" }}>
-                Open Floor view
+            <Button asChild variant="outline">
+              <Link to="/retail">
+                Test Griv Retail
+                <ArrowRight />
               </Link>
             </Button>
           </div>

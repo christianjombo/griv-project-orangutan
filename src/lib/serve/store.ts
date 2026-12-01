@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useSyncExternalStore } from "react";
+import { subscribeSharedInventory } from "@/lib/shared-inventory";
+import { pullSharedLedgerIntoServe, syncServeToSharedLedger } from "./inventory-bridge";
 import { browserServeRepository, storageKeyForOperation } from "./repository";
 import {
   buildEniStoresVipReadyState,
@@ -67,15 +69,20 @@ export function hydrateServeStore(
   hydratedOps.add(meta.operationId);
   const loaded = browserServeRepository.load(meta.operationId);
   if (loaded) {
-    cache.set(meta.operationId, { ...loaded, meta });
+    const merged = pullSharedLedgerIntoServe({ ...loaded, meta });
+    cache.set(meta.operationId, merged);
+    syncServeToSharedLedger(merged);
     notify(meta.operationId);
   } else if (autoSeed) {
     const seeded =
       autoSeed.scenario === "eni-stores" && autoSeed.withVipJourney
         ? buildEniStoresVipReadyState(meta)
         : buildScenarioState(autoSeed.scenario, meta);
-    cache.set(meta.operationId, seeded);
-    browserServeRepository.save(meta.operationId, seeded);
+    const synced = syncServeToSharedLedger(seeded);
+    const merged = pullSharedLedgerIntoServe(seeded);
+    void synced;
+    cache.set(meta.operationId, merged);
+    browserServeRepository.save(meta.operationId, merged);
     notify(meta.operationId);
   } else if (!cache.has(meta.operationId)) {
     cache.set(meta.operationId, createEmptyServeState(meta, ownerName));
@@ -92,6 +99,7 @@ export function updateServeState(
   const next = updater(cur);
   cache.set(operationId, next);
   browserServeRepository.save(operationId, next);
+  syncServeToSharedLedger(next);
   notify(operationId);
   return next;
 }
@@ -108,6 +116,7 @@ export function loadScenarioIntoOperation(
   cache.set(meta.operationId, next);
   hydratedOps.add(meta.operationId);
   browserServeRepository.save(meta.operationId, next);
+  syncServeToSharedLedger(next);
   notify(meta.operationId);
   return next;
 }
@@ -149,10 +158,21 @@ export function useServeOperation(
 
   useEffect(() => {
     hydrateServeStore(meta, ownerName, autoSeed);
+    const locKey = meta.locationId || meta.operationId;
+    const unsub = subscribeSharedInventory(locKey, () => {
+      const cur = cache.get(meta.operationId);
+      if (!cur) return;
+      const pulled = pullSharedLedgerIntoServe(cur);
+      cache.set(meta.operationId, pulled);
+      browserServeRepository.save(meta.operationId, pulled);
+      notify(meta.operationId);
+    });
+    return unsub;
   }, [
     meta.operationId,
     meta.operationName,
     meta.businessName,
+    meta.locationId,
     meta.locationName,
     ownerName,
     autoSeed?.scenario,

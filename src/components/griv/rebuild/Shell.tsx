@@ -107,6 +107,12 @@ export function Shell({ children }: { children: ReactNode }) {
                 <ArrowRight />
               </Link>
             </Button>
+            <Button variant="outline" asChild>
+              <Link to="/retail">
+                Test Griv Retail without signing in
+                <ArrowRight />
+              </Link>
+            </Button>
           </div>
         </main>
       </div>

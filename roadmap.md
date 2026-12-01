@@ -65,3 +65,11 @@
 - [x] Automated domain & VIP test suite (`src/test/serve-domain.test.ts`, 8 tests covering all acceptance rules and 10 VIP variants) and Playwright verification across all eight workspaces + mobile width.
 - [ ] Multi-device backend persistence & server-enforced authorization for Griv Serve — currently browser-local (`griv:serve:<operationId>`) behind `ServeRepository` per user preference.
 - [ ] Live electronic payment terminals, bank transfer verification, fiscal receipt printing, and supplier payout execution — blocked on live payment/hardware provider integration.
+
+## Griv Retail — Supermarket & Retail Operations + Shared Inventory
+- [x] Extracted shared location-scoped inventory ledger (`src/lib/shared-inventory/`, `griv:inventory:<locationId>`) with idempotent movements, paired internal moves, and 4-step inter-operation requisitions enforcing legal-entity ownership checks; rewired Griv Serve onto it.
+- [x] Pure Griv Retail domain layer (`src/lib/retail/`): catalog/variants/alternate barcodes, pack-to-base-unit conversion, location pricing & promotions, price snapshots, idempotent checkout (`clientRequestId`), split cash + simulated electronic tenders, sellable/damaged/exchange returns, register shifts with cash variance routing, POs, goods receipts (`invoicePaid: false`), put-away, replenishment, 3-way supplier invoice matching, role limits, finance reports, and audit trail.
+- [x] Eight connected Retail role workspaces (`cashier`, `sales-floor`, `replenishment`, `receiving`, `supervisor`, `manager`, `procurement`, `finance`) plus `setup` under `/operations/$operationId/retail/$workspace` and direct no-sign-in simulator at `/retail` and `/retail/$workspace`.
+- [x] Three reference scenarios (Eni Stores Supermarket sharing `sim_loc_uyo` with Serve, 50-SKU Small Convenience Store, and 2-branch Multi-Branch Retailer) and comprehensive automated acceptance test suite (`src/test/retail-domain.test.ts`).
+- [ ] Multi-device backend persistence & server-enforced authorization for Griv Retail & Shared Inventory — currently browser-local behind repository interfaces per user preference.
+- [ ] Live payment terminals, thermal receipt printers, cash drawers, weighing scales, camera scanners, and live supplier disbursements — explicitly marked simulated or not connected until hardware/provider bridges are integrated.

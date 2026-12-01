@@ -9,6 +9,7 @@ import { PageTitle, Restricted } from "./Shell";
 import { Field } from "./Register";
 import { categoryIcons } from "./Overview";
 import { ServeHome } from "@/components/griv/serve/ServeHome";
+import { RetailHome } from "@/components/griv/retail/RetailHome";
 
 export function OperationWorkspace({ operationId }: { operationId: string }) {
   const account = useAccountWorkspace();
@@ -29,6 +30,7 @@ export function OperationWorkspace({ operationId }: { operationId: string }) {
   const business = account.businesses.find((b) => b.id === op.business_id);
   const canEdit = account.canManageBusiness;
   const isServe = template.product === "serve";
+  const isRetail = template.product === "retail";
 
   return (
     <>
@@ -75,6 +77,23 @@ export function OperationWorkspace({ operationId }: { operationId: string }) {
               currency: "NGN",
             }}
             ownerName={account.activeMembership?.display_name ?? "Operation Owner"}
+            canManageBusiness={canEdit}
+          />
+        </section>
+      )}
+      {isRetail && (
+        <section className="mb-10">
+          <RetailHome
+            meta={{
+              operationId: op.id,
+              operationName: op.name,
+              businessId: op.business_id,
+              businessName: business?.name ?? "Griv Business",
+              locationId: op.location_id,
+              locationName: location?.name ?? "Location",
+              currency: "NGN",
+            }}
+            ownerName={account.activeMembership?.display_name ?? "Store Manager"}
             canManageBusiness={canEdit}
           />
         </section>
@@ -196,7 +215,9 @@ export function OperationWorkspace({ operationId }: { operationId: string }) {
         <p className="mt-6 border-t pt-4 text-xs text-muted-foreground">
           {isServe
             ? "Griv Serve role workspaces above operate on browser-local state for this operation; electronic payments remain simulated until live providers are connected."
-            : `Initial setup and operating context are saved. Detailed ${template.product} operational workflows are upcoming; no live financial or stock movements execute here yet.`}
+            : isRetail
+              ? "Griv Retail role workspaces above operate on browser-local state linked to shared location stock; electronic payments remain simulated until live providers are connected."
+              : `Initial setup and operating context are saved. Detailed ${template.product} operational workflows are upcoming; no live financial or stock movements execute here yet.`}
         </p>
       </section>
     </>

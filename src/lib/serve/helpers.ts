@@ -1,4 +1,5 @@
 import { canPerform } from "./permissions";
+import { applyServeMovementViaShared } from "./inventory-bridge";
 import {
   ServeDomainError,
   type AuditEvent,
@@ -123,24 +124,14 @@ export function consumeInventoryForOrderItem(
     deductions.push({ stockItemId: menu.stockItemId, qty: item.quantity });
   }
 
-  let nextStockItems = state.stockItems;
-  const newMovements: StockMovement[] = [];
+  let nextState = state;
 
   for (const d of deductions) {
     const key = `consume:${orderItemId}:${d.stockItemId}`;
-    if (state.stockMovements.some((m) => m.idempotencyKey === key)) continue;
-    const stockItem = nextStockItems.find((s) => s.id === d.stockItemId);
+    const stockItem = nextState.stockItems.find((s) => s.id === d.stockItemId);
     if (!stockItem) continue;
     const locId = stockItem.defaultLocationId;
-    const currentBal = stockItem.balances[locId] ?? 0;
-    const nextBal = Math.max(0, currentBal - d.qty);
-    nextStockItems = nextStockItems.map((s) =>
-      s.id === stockItem.id
-        ? { ...s, balances: { ...s.balances, [locId]: nextBal } }
-        : s,
-    );
-    newMovements.push({
-      id: makeId("mov"),
+    const res = applyServeMovementViaShared(nextState, {
       idempotencyKey: key,
       kind: "sale_consumption",
       stockItemId: stockItem.id,
@@ -148,21 +139,19 @@ export function consumeInventoryForOrderItem(
       counterpartyLocationId: null,
       quantityDelta: -d.qty,
       unitCost: stockItem.unitCost,
-      totalCost: Math.round(d.qty * stockItem.unitCost),
       referenceType: "order_item",
       referenceId: orderItemId,
       reason: `Served: ${item.quantity}x ${item.name}`,
       byStaffId: actor.id,
       approvalId: null,
-      createdAt: nowIso(),
+      allowNegative: true,
     });
+    nextState = res.state;
   }
 
   return {
-    ...state,
-    stockItems: nextStockItems,
-    stockMovements: [...newMovements, ...state.stockMovements],
-    orderItems: state.orderItems.map((i) =>
+    ...nextState,
+    orderItems: nextState.orderItems.map((i) =>
       i.id === orderItemId ? { ...i, stockDeducted: true } : i,
     ),
   };
