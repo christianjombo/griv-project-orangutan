@@ -30,6 +30,7 @@ import { Route as PaymentsRouteImport } from './routes/payments'
 import { Route as PayoutsRouteImport } from './routes/payouts'
 import { Route as PosRouteImport } from './routes/pos'
 import { Route as ProductsRouteImport } from './routes/products'
+import { Route as RegisterRouteImport } from './routes/register'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SetupCompleteRouteImport } from './routes/setup-complete'
 import { Route as SuppliersRouteImport } from './routes/suppliers'
@@ -38,6 +39,7 @@ import { Route as TransfersRouteImport } from './routes/transfers'
 import { Route as VerifyRouteImport } from './routes/verify'
 import { Route as VirtualAccountsRouteImport } from './routes/virtual-accounts'
 import { Route as WelcomeRouteImport } from './routes/welcome'
+import { Route as WorkspaceRouteImport } from './routes/workspace'
 import { Route as AiIndexRouteImport } from './routes/ai.index'
 import { Route as AiThreadIdRouteImport } from './routes/ai.$threadId'
 import { Route as ApiAiChatRouteImport } from './routes/api/ai-chat'
@@ -49,11 +51,18 @@ import { Route as InvoicesNewRouteImport } from './routes/invoices.new'
 import { Route as MerchantGroupsIndexRouteImport } from './routes/merchant-groups.index'
 import { Route as MerchantGroupsGroupRouteImport } from './routes/merchant-groups.$group'
 import { Route as MerchantGroupsCompareRouteImport } from './routes/merchant-groups.compare'
+import { Route as OperationsOperationIdRouteImport } from './routes/operations.$operationId'
 import { Route as PaymentLinksIndexRouteImport } from './routes/payment-links.index'
 import { Route as PaymentLinksLinkIdRouteImport } from './routes/payment-links.$linkId'
 import { Route as PaymentLinksNewRouteImport } from './routes/payment-links.new'
 import { Route as SettingsIndexRouteImport } from './routes/settings.index'
 import { Route as SettingsSlugRouteImport } from './routes/settings.$slug'
+import { Route as WorkspaceIndexRouteImport } from './routes/workspace.index'
+import { Route as WorkspaceComplianceRouteImport } from './routes/workspace.compliance'
+import { Route as WorkspaceDeveloperRouteImport } from './routes/workspace.developer'
+import { Route as WorkspaceFeaturesRouteImport } from './routes/workspace.features'
+import { Route as WorkspaceStructureRouteImport } from './routes/workspace.structure'
+import { Route as WorkspaceWorkforceRouteImport } from './routes/workspace.workforce'
 import { Route as InvoicesInvoiceIdEditRouteImport } from './routes/invoices.$invoiceId_.edit'
 import { Route as PaymentLinksLinkIdEditRouteImport } from './routes/payment-links.$linkId_.edit'
 
@@ -162,6 +171,11 @@ const ProductsRoute = ProductsRouteImport.update({
   path: '/products',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RegisterRoute = RegisterRouteImport.update({
+  id: '/register',
+  path: '/register',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SettingsRoute = SettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
@@ -200,6 +214,11 @@ const VirtualAccountsRoute = VirtualAccountsRouteImport.update({
 const WelcomeRoute = WelcomeRouteImport.update({
   id: '/welcome',
   path: '/welcome',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WorkspaceRoute = WorkspaceRouteImport.update({
+  id: '/workspace',
+  path: '/workspace',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AiIndexRoute = AiIndexRouteImport.update({
@@ -257,6 +276,11 @@ const MerchantGroupsCompareRoute = MerchantGroupsCompareRouteImport.update({
   path: '/merchant-groups/compare',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OperationsOperationIdRoute = OperationsOperationIdRouteImport.update({
+  id: '/operations/$operationId',
+  path: '/operations/$operationId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PaymentLinksIndexRoute = PaymentLinksIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -281,6 +305,36 @@ const SettingsSlugRoute = SettingsSlugRouteImport.update({
   id: '/$slug',
   path: '/$slug',
   getParentRoute: () => SettingsRoute,
+} as any)
+const WorkspaceIndexRoute = WorkspaceIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => WorkspaceRoute,
+} as any)
+const WorkspaceComplianceRoute = WorkspaceComplianceRouteImport.update({
+  id: '/compliance',
+  path: '/compliance',
+  getParentRoute: () => WorkspaceRoute,
+} as any)
+const WorkspaceDeveloperRoute = WorkspaceDeveloperRouteImport.update({
+  id: '/developer',
+  path: '/developer',
+  getParentRoute: () => WorkspaceRoute,
+} as any)
+const WorkspaceFeaturesRoute = WorkspaceFeaturesRouteImport.update({
+  id: '/features',
+  path: '/features',
+  getParentRoute: () => WorkspaceRoute,
+} as any)
+const WorkspaceStructureRoute = WorkspaceStructureRouteImport.update({
+  id: '/structure',
+  path: '/structure',
+  getParentRoute: () => WorkspaceRoute,
+} as any)
+const WorkspaceWorkforceRoute = WorkspaceWorkforceRouteImport.update({
+  id: '/workforce',
+  path: '/workforce',
+  getParentRoute: () => WorkspaceRoute,
 } as any)
 const InvoicesInvoiceIdEditRoute = InvoicesInvoiceIdEditRouteImport.update({
   id: '/$invoiceId_/edit',
@@ -315,6 +369,7 @@ export interface FileRoutesByFullPath {
   '/payouts': typeof PayoutsRoute
   '/pos': typeof PosRoute
   '/products': typeof ProductsRoute
+  '/register': typeof RegisterRoute
   '/settings': typeof SettingsRouteWithChildren
   '/setup-complete': typeof SetupCompleteRoute
   '/suppliers': typeof SuppliersRoute
@@ -323,6 +378,7 @@ export interface FileRoutesByFullPath {
   '/verify': typeof VerifyRoute
   '/virtual-accounts': typeof VirtualAccountsRoute
   '/welcome': typeof WelcomeRoute
+  '/workspace': typeof WorkspaceRouteWithChildren
   '/ai/$threadId': typeof AiThreadIdRoute
   '/api/ai-chat': typeof ApiAiChatRoute
   '/cards/$cardId': typeof CardsCardIdRoute
@@ -330,15 +386,22 @@ export interface FileRoutesByFullPath {
   '/invoices/new': typeof InvoicesNewRoute
   '/merchant-groups/$group': typeof MerchantGroupsGroupRoute
   '/merchant-groups/compare': typeof MerchantGroupsCompareRoute
+  '/operations/$operationId': typeof OperationsOperationIdRoute
   '/payment-links/$linkId': typeof PaymentLinksLinkIdRoute
   '/payment-links/new': typeof PaymentLinksNewRoute
   '/settings/$slug': typeof SettingsSlugRoute
+  '/workspace/compliance': typeof WorkspaceComplianceRoute
+  '/workspace/developer': typeof WorkspaceDeveloperRoute
+  '/workspace/features': typeof WorkspaceFeaturesRoute
+  '/workspace/structure': typeof WorkspaceStructureRoute
+  '/workspace/workforce': typeof WorkspaceWorkforceRoute
   '/ai/': typeof AiIndexRoute
   '/cards/': typeof CardsIndexRoute
   '/invoices/': typeof InvoicesIndexRoute
   '/merchant-groups/': typeof MerchantGroupsIndexRoute
   '/payment-links/': typeof PaymentLinksIndexRoute
   '/settings/': typeof SettingsIndexRoute
+  '/workspace/': typeof WorkspaceIndexRoute
   '/invoices/$invoiceId/edit': typeof InvoicesInvoiceIdEditRoute
   '/payment-links/$linkId/edit': typeof PaymentLinksLinkIdEditRoute
 }
@@ -360,6 +423,7 @@ export interface FileRoutesByTo {
   '/payouts': typeof PayoutsRoute
   '/pos': typeof PosRoute
   '/products': typeof ProductsRoute
+  '/register': typeof RegisterRoute
   '/setup-complete': typeof SetupCompleteRoute
   '/suppliers': typeof SuppliersRoute
   '/transactions': typeof TransactionsRoute
@@ -374,15 +438,22 @@ export interface FileRoutesByTo {
   '/invoices/new': typeof InvoicesNewRoute
   '/merchant-groups/$group': typeof MerchantGroupsGroupRoute
   '/merchant-groups/compare': typeof MerchantGroupsCompareRoute
+  '/operations/$operationId': typeof OperationsOperationIdRoute
   '/payment-links/$linkId': typeof PaymentLinksLinkIdRoute
   '/payment-links/new': typeof PaymentLinksNewRoute
   '/settings/$slug': typeof SettingsSlugRoute
+  '/workspace/compliance': typeof WorkspaceComplianceRoute
+  '/workspace/developer': typeof WorkspaceDeveloperRoute
+  '/workspace/features': typeof WorkspaceFeaturesRoute
+  '/workspace/structure': typeof WorkspaceStructureRoute
+  '/workspace/workforce': typeof WorkspaceWorkforceRoute
   '/ai': typeof AiIndexRoute
   '/cards': typeof CardsIndexRoute
   '/invoices': typeof InvoicesIndexRoute
   '/merchant-groups': typeof MerchantGroupsIndexRoute
   '/payment-links': typeof PaymentLinksIndexRoute
   '/settings': typeof SettingsIndexRoute
+  '/workspace': typeof WorkspaceIndexRoute
   '/invoices/$invoiceId/edit': typeof InvoicesInvoiceIdEditRoute
   '/payment-links/$linkId/edit': typeof PaymentLinksLinkIdEditRoute
 }
@@ -409,6 +480,7 @@ export interface FileRoutesById {
   '/payouts': typeof PayoutsRoute
   '/pos': typeof PosRoute
   '/products': typeof ProductsRoute
+  '/register': typeof RegisterRoute
   '/settings': typeof SettingsRouteWithChildren
   '/setup-complete': typeof SetupCompleteRoute
   '/suppliers': typeof SuppliersRoute
@@ -417,6 +489,7 @@ export interface FileRoutesById {
   '/verify': typeof VerifyRoute
   '/virtual-accounts': typeof VirtualAccountsRoute
   '/welcome': typeof WelcomeRoute
+  '/workspace': typeof WorkspaceRouteWithChildren
   '/ai/$threadId': typeof AiThreadIdRoute
   '/api/ai-chat': typeof ApiAiChatRoute
   '/cards/$cardId': typeof CardsCardIdRoute
@@ -424,15 +497,22 @@ export interface FileRoutesById {
   '/invoices/new': typeof InvoicesNewRoute
   '/merchant-groups/$group': typeof MerchantGroupsGroupRoute
   '/merchant-groups/compare': typeof MerchantGroupsCompareRoute
+  '/operations/$operationId': typeof OperationsOperationIdRoute
   '/payment-links/$linkId': typeof PaymentLinksLinkIdRoute
   '/payment-links/new': typeof PaymentLinksNewRoute
   '/settings/$slug': typeof SettingsSlugRoute
+  '/workspace/compliance': typeof WorkspaceComplianceRoute
+  '/workspace/developer': typeof WorkspaceDeveloperRoute
+  '/workspace/features': typeof WorkspaceFeaturesRoute
+  '/workspace/structure': typeof WorkspaceStructureRoute
+  '/workspace/workforce': typeof WorkspaceWorkforceRoute
   '/ai/': typeof AiIndexRoute
   '/cards/': typeof CardsIndexRoute
   '/invoices/': typeof InvoicesIndexRoute
   '/merchant-groups/': typeof MerchantGroupsIndexRoute
   '/payment-links/': typeof PaymentLinksIndexRoute
   '/settings/': typeof SettingsIndexRoute
+  '/workspace/': typeof WorkspaceIndexRoute
   '/invoices/$invoiceId_/edit': typeof InvoicesInvoiceIdEditRoute
   '/payment-links/$linkId_/edit': typeof PaymentLinksLinkIdEditRoute
 }
@@ -460,6 +540,7 @@ export interface FileRouteTypes {
     | '/payouts'
     | '/pos'
     | '/products'
+    | '/register'
     | '/settings'
     | '/setup-complete'
     | '/suppliers'
@@ -468,6 +549,7 @@ export interface FileRouteTypes {
     | '/verify'
     | '/virtual-accounts'
     | '/welcome'
+    | '/workspace'
     | '/ai/$threadId'
     | '/api/ai-chat'
     | '/cards/$cardId'
@@ -475,15 +557,22 @@ export interface FileRouteTypes {
     | '/invoices/new'
     | '/merchant-groups/$group'
     | '/merchant-groups/compare'
+    | '/operations/$operationId'
     | '/payment-links/$linkId'
     | '/payment-links/new'
     | '/settings/$slug'
+    | '/workspace/compliance'
+    | '/workspace/developer'
+    | '/workspace/features'
+    | '/workspace/structure'
+    | '/workspace/workforce'
     | '/ai/'
     | '/cards/'
     | '/invoices/'
     | '/merchant-groups/'
     | '/payment-links/'
     | '/settings/'
+    | '/workspace/'
     | '/invoices/$invoiceId/edit'
     | '/payment-links/$linkId/edit'
   fileRoutesByTo: FileRoutesByTo
@@ -505,6 +594,7 @@ export interface FileRouteTypes {
     | '/payouts'
     | '/pos'
     | '/products'
+    | '/register'
     | '/setup-complete'
     | '/suppliers'
     | '/transactions'
@@ -519,15 +609,22 @@ export interface FileRouteTypes {
     | '/invoices/new'
     | '/merchant-groups/$group'
     | '/merchant-groups/compare'
+    | '/operations/$operationId'
     | '/payment-links/$linkId'
     | '/payment-links/new'
     | '/settings/$slug'
+    | '/workspace/compliance'
+    | '/workspace/developer'
+    | '/workspace/features'
+    | '/workspace/structure'
+    | '/workspace/workforce'
     | '/ai'
     | '/cards'
     | '/invoices'
     | '/merchant-groups'
     | '/payment-links'
     | '/settings'
+    | '/workspace'
     | '/invoices/$invoiceId/edit'
     | '/payment-links/$linkId/edit'
   id:
@@ -553,6 +650,7 @@ export interface FileRouteTypes {
     | '/payouts'
     | '/pos'
     | '/products'
+    | '/register'
     | '/settings'
     | '/setup-complete'
     | '/suppliers'
@@ -561,6 +659,7 @@ export interface FileRouteTypes {
     | '/verify'
     | '/virtual-accounts'
     | '/welcome'
+    | '/workspace'
     | '/ai/$threadId'
     | '/api/ai-chat'
     | '/cards/$cardId'
@@ -568,15 +667,22 @@ export interface FileRouteTypes {
     | '/invoices/new'
     | '/merchant-groups/$group'
     | '/merchant-groups/compare'
+    | '/operations/$operationId'
     | '/payment-links/$linkId'
     | '/payment-links/new'
     | '/settings/$slug'
+    | '/workspace/compliance'
+    | '/workspace/developer'
+    | '/workspace/features'
+    | '/workspace/structure'
+    | '/workspace/workforce'
     | '/ai/'
     | '/cards/'
     | '/invoices/'
     | '/merchant-groups/'
     | '/payment-links/'
     | '/settings/'
+    | '/workspace/'
     | '/invoices/$invoiceId_/edit'
     | '/payment-links/$linkId_/edit'
   fileRoutesById: FileRoutesById
@@ -603,6 +709,7 @@ export interface RootRouteChildren {
   PayoutsRoute: typeof PayoutsRoute
   PosRoute: typeof PosRoute
   ProductsRoute: typeof ProductsRoute
+  RegisterRoute: typeof RegisterRoute
   SettingsRoute: typeof SettingsRouteWithChildren
   SetupCompleteRoute: typeof SetupCompleteRoute
   SuppliersRoute: typeof SuppliersRoute
@@ -611,9 +718,11 @@ export interface RootRouteChildren {
   VerifyRoute: typeof VerifyRoute
   VirtualAccountsRoute: typeof VirtualAccountsRoute
   WelcomeRoute: typeof WelcomeRoute
+  WorkspaceRoute: typeof WorkspaceRouteWithChildren
   ApiAiChatRoute: typeof ApiAiChatRoute
   MerchantGroupsGroupRoute: typeof MerchantGroupsGroupRoute
   MerchantGroupsCompareRoute: typeof MerchantGroupsCompareRoute
+  OperationsOperationIdRoute: typeof OperationsOperationIdRoute
   MerchantGroupsIndexRoute: typeof MerchantGroupsIndexRoute
 }
 
@@ -766,6 +875,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProductsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/register': {
+      id: '/register'
+      path: '/register'
+      fullPath: '/register'
+      preLoaderRoute: typeof RegisterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/settings': {
       id: '/settings'
       path: '/settings'
@@ -820,6 +936,13 @@ declare module '@tanstack/react-router' {
       path: '/welcome'
       fullPath: '/welcome'
       preLoaderRoute: typeof WelcomeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/workspace': {
+      id: '/workspace'
+      path: '/workspace'
+      fullPath: '/workspace'
+      preLoaderRoute: typeof WorkspaceRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/ai/': {
@@ -899,6 +1022,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MerchantGroupsCompareRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/operations/$operationId': {
+      id: '/operations/$operationId'
+      path: '/operations/$operationId'
+      fullPath: '/operations/$operationId'
+      preLoaderRoute: typeof OperationsOperationIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/payment-links/': {
       id: '/payment-links/'
       path: '/'
@@ -933,6 +1063,48 @@ declare module '@tanstack/react-router' {
       fullPath: '/settings/$slug'
       preLoaderRoute: typeof SettingsSlugRouteImport
       parentRoute: typeof SettingsRoute
+    }
+    '/workspace/': {
+      id: '/workspace/'
+      path: '/'
+      fullPath: '/workspace/'
+      preLoaderRoute: typeof WorkspaceIndexRouteImport
+      parentRoute: typeof WorkspaceRoute
+    }
+    '/workspace/compliance': {
+      id: '/workspace/compliance'
+      path: '/compliance'
+      fullPath: '/workspace/compliance'
+      preLoaderRoute: typeof WorkspaceComplianceRouteImport
+      parentRoute: typeof WorkspaceRoute
+    }
+    '/workspace/developer': {
+      id: '/workspace/developer'
+      path: '/developer'
+      fullPath: '/workspace/developer'
+      preLoaderRoute: typeof WorkspaceDeveloperRouteImport
+      parentRoute: typeof WorkspaceRoute
+    }
+    '/workspace/features': {
+      id: '/workspace/features'
+      path: '/features'
+      fullPath: '/workspace/features'
+      preLoaderRoute: typeof WorkspaceFeaturesRouteImport
+      parentRoute: typeof WorkspaceRoute
+    }
+    '/workspace/structure': {
+      id: '/workspace/structure'
+      path: '/structure'
+      fullPath: '/workspace/structure'
+      preLoaderRoute: typeof WorkspaceStructureRouteImport
+      parentRoute: typeof WorkspaceRoute
+    }
+    '/workspace/workforce': {
+      id: '/workspace/workforce'
+      path: '/workforce'
+      fullPath: '/workspace/workforce'
+      preLoaderRoute: typeof WorkspaceWorkforceRouteImport
+      parentRoute: typeof WorkspaceRoute
     }
     '/invoices/$invoiceId_/edit': {
       id: '/invoices/$invoiceId_/edit'
@@ -1025,6 +1197,28 @@ const SettingsRouteWithChildren = SettingsRoute._addFileChildren(
   SettingsRouteChildren,
 )
 
+interface WorkspaceRouteChildren {
+  WorkspaceComplianceRoute: typeof WorkspaceComplianceRoute
+  WorkspaceDeveloperRoute: typeof WorkspaceDeveloperRoute
+  WorkspaceFeaturesRoute: typeof WorkspaceFeaturesRoute
+  WorkspaceStructureRoute: typeof WorkspaceStructureRoute
+  WorkspaceWorkforceRoute: typeof WorkspaceWorkforceRoute
+  WorkspaceIndexRoute: typeof WorkspaceIndexRoute
+}
+
+const WorkspaceRouteChildren: WorkspaceRouteChildren = {
+  WorkspaceComplianceRoute: WorkspaceComplianceRoute,
+  WorkspaceDeveloperRoute: WorkspaceDeveloperRoute,
+  WorkspaceFeaturesRoute: WorkspaceFeaturesRoute,
+  WorkspaceStructureRoute: WorkspaceStructureRoute,
+  WorkspaceWorkforceRoute: WorkspaceWorkforceRoute,
+  WorkspaceIndexRoute: WorkspaceIndexRoute,
+}
+
+const WorkspaceRouteWithChildren = WorkspaceRoute._addFileChildren(
+  WorkspaceRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AiRoute: AiRouteWithChildren,
@@ -1047,6 +1241,7 @@ const rootRouteChildren: RootRouteChildren = {
   PayoutsRoute: PayoutsRoute,
   PosRoute: PosRoute,
   ProductsRoute: ProductsRoute,
+  RegisterRoute: RegisterRoute,
   SettingsRoute: SettingsRouteWithChildren,
   SetupCompleteRoute: SetupCompleteRoute,
   SuppliersRoute: SuppliersRoute,
@@ -1055,9 +1250,11 @@ const rootRouteChildren: RootRouteChildren = {
   VerifyRoute: VerifyRoute,
   VirtualAccountsRoute: VirtualAccountsRoute,
   WelcomeRoute: WelcomeRoute,
+  WorkspaceRoute: WorkspaceRouteWithChildren,
   ApiAiChatRoute: ApiAiChatRoute,
   MerchantGroupsGroupRoute: MerchantGroupsGroupRoute,
   MerchantGroupsCompareRoute: MerchantGroupsCompareRoute,
+  OperationsOperationIdRoute: OperationsOperationIdRoute,
   MerchantGroupsIndexRoute: MerchantGroupsIndexRoute,
 }
 export const routeTree = rootRouteImport

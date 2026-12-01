@@ -30,8 +30,7 @@
 
 ## Follow-ups (not started)
 - [x] 7. Migrate Invoices / Payment Links / Commerce (orders, POS, virtual accounts) onto sim-generated records with cross-references (ledger `linkId`/`invoiceId`/`orderId`)
-- [ ] Griv AI UI redesign from the brief (conversation-first layout, rich response components, contextual drawer)
-- [ ] Simulated AI actions that write mutation-log events (fund card, create invoice) with confirmation previews
+- Superseded by the unified operations rebuild: Griv AI UI redesign and simulated financial AI actions are not scheduled.
 
 ## Phase 02 — Core Business Hierarchy & Domain Foundation
 - [x] Domain model (`src/lib/hierarchy/model.ts`), deterministic seed (`seed.ts`), validator & service (`service.ts`), replaceable repository (`repository.ts`), and compatibility scope adapters (`scope.ts`)
@@ -39,3 +38,19 @@
 - [x] Wire `hierarchy` onto `SimDataset` without shifting Nova Retail seeded data or Test/Live isolation
 - [x] Read-only Business Structure page under Settings (`business-structure`)
 - [x] Comprehensive test suite (`src/test/hierarchy.test.ts`), baseline comparison, and browser verification
+
+## Unified operations rebuild — master v2 (supersedes unfinished legacy enhancements)
+- [x] Preserve a source recovery archive and inspect existing persistent-data tables without changing them.
+- [x] Capture baseline tests before structural replacement.
+- [x] New operations-first shell, authorized training context switching and business overview.
+- [x] Connected training identity → category → adaptive registration → business/location/operation → setup → workspace; resumable browser draft.
+- [x] Editable optional organizations, locations, operations, nested zones and distinct stations.
+- [x] Training employee invitations, acceptance, scoped workspace visibility and suspension.
+- [x] Business feature requests and independent simulated eligibility; no financial execution.
+- [x] Compliance contexts and separate simulated business review requests.
+- [x] API applications, scope-specific justification/review/revocation, restricted Pharmacy requests and separate Live eligibility; configured-only webhooks.
+- [ ] Production identity, emailed invitations, authoritative permissions and durable multi-user business persistence — blocked on agreed backend authorization design and integration.
+- [ ] Authoritative jurisdiction requirements, evidence uploads and regulatory review — blocked on verified requirements and review service.
+- [ ] Working API credentials, real webhooks, usage logs and Live financial processing — blocked on secure issuing/execution services.
+- [ ] Detailed product operations and shared financial/inventory execution — waiting for individual product specifications; deliberately not started.
+- [ ] Complete typed catalog/room/rate editors, additional product workspaces and shared-service screens — outside this first functioning vertical slice; incomplete, not represented as delivered.

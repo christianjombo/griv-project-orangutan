@@ -1,0 +1,153 @@
+import { blankDraft, templates, type Category, type PlatformState } from "./model";
+/** Isolated deterministic dataset. Never imports Nova Retail financial stores. */
+export function generatePlatformDataset(): PlatformState {
+  const businesses: PlatformState["businesses"] = [
+    {
+      id: "eni",
+      name: "Eni Stores",
+      category: "supermarket",
+      organizationId: null,
+      country: "Nigeria",
+      city: "Uyo",
+      legalForm: "Registered company",
+      verification: "Information required",
+    },
+    {
+      id: "uranium",
+      name: "Club Uranium",
+      category: "nightclub",
+      organizationId: "okon",
+      country: "Nigeria",
+      city: "Uyo",
+      legalForm: "Registered company",
+      verification: "Information required",
+    },
+    {
+      id: "ibom",
+      name: "Ibom Grand Hotel",
+      category: "hotel",
+      organizationId: "okon",
+      country: "Nigeria",
+      city: "Uyo",
+      legalForm: "Registered company",
+      verification: "Information required",
+    },
+    {
+      id: "restaurant",
+      name: "The Green Table",
+      category: "restaurant",
+      organizationId: null,
+      country: "Nigeria",
+      city: "Lagos",
+      legalForm: "Sole proprietor",
+      verification: "Information required",
+    },
+    {
+      id: "shortlet",
+      name: "Palm House Shortlets",
+      category: "shortlet",
+      organizationId: null,
+      country: "Nigeria",
+      city: "Abuja",
+      legalForm: "Sole proprietor",
+      verification: "Information required",
+    },
+  ];
+  const specs: [string, string, Category][] = [
+    ["eni", "Supermarket", "supermarket"],
+    ["eni", "Restaurant", "restaurant"],
+    ["eni", "Bar & Lounge", "bar"],
+    ["eni", "Nightclub", "nightclub"],
+    ["uranium", "Nightclub", "nightclub"],
+    ["ibom", "Accommodation", "hotel"],
+    ["ibom", "Restaurant", "restaurant"],
+    ["ibom", "Bar & Lounge", "bar"],
+    ["restaurant", "Restaurant", "restaurant"],
+    ["shortlet", "Accommodation", "shortlet"],
+  ];
+  const operations = specs.map(([businessId, name, category], i) => ({
+    id: `op_${i}`,
+    businessId,
+    locationId: `loc_${businessId}`,
+    name,
+    category,
+    setup: Object.fromEntries(
+      templates[category].tasks
+        .slice(0, businessId === "eni" ? 2 : 0)
+        .map((task) => [task, `Fictional ${task.toLowerCase()} configuration`]),
+    ),
+  }));
+  return {
+    version: 1,
+    businesses,
+    organizations: [{ id: "okon", name: "Okon Hospitality Group" }],
+    locations: businesses.map((b) => ({
+      id: `loc_${b.id}`,
+      businessId: b.id,
+      name: b.id === "eni" ? "Uyo flagship" : `${b.city} location`,
+      address: `Fictional demonstration address, ${b.city}`,
+    })),
+    operations,
+    resources: [
+      { id: "eni_vip", operationId: "op_2", kind: "zone", name: "VIP Section", parentZoneId: null },
+      {
+        id: "eni_kitchen",
+        operationId: "op_1",
+        kind: "station",
+        name: "Kitchen Station",
+        parentZoneId: null,
+      },
+    ],
+    assignments: [
+      {
+        id: "owner",
+        name: "Christian Jombo",
+        email: "owner@example.test",
+        businessId: "eni",
+        operationIds: ["op_0", "op_1", "op_2", "op_3"],
+        role: "owner",
+        status: "Active",
+      },
+      {
+        id: "cashier",
+        name: "Amara Okon",
+        email: "amara@example.test",
+        businessId: "eni",
+        operationIds: ["op_0", "op_2"],
+        role: "employee",
+        status: "Active",
+      },
+      {
+        id: "manager",
+        name: "Bassey Udoh",
+        email: "manager@example.test",
+        businessId: "uranium",
+        operationIds: ["op_4"],
+        role: "manager",
+        status: "Active",
+      },
+      {
+        id: "uranium_owner",
+        name: "Christian Jombo",
+        email: "owner@example.test",
+        businessId: "uranium",
+        operationIds: ["op_4"],
+        role: "owner",
+        status: "Active",
+      },
+    ],
+    features: [],
+    applications: [],
+    activeBusinessId: "eni",
+    activeLocationId: "",
+    activeOperationId: "",
+    role: "owner",
+    assignmentId: "",
+    environment: "training",
+    profile: { name: "Christian", email: "owner@example.test" },
+    draft: blankDraft(),
+    notices: [
+      "Welcome to the new Griv Training workspace. All businesses and records here are fictional.",
+    ],
+  };
+}

@@ -10,6 +10,7 @@
 <!-- LOVABLE:END -->
 
 # Project rules
+- New rebuild routes follow `src/lib/sim/rebuild/AGENTS.md`; legacy page rules apply only to retained legacy routes, preserving recovery without constraining the new operations-first shell.
 - Merchant-group dashboards are standalone full pages under `/merchant-groups` (data in `src/lib/merchant-groups.ts`, UI in `src/components/griv/merchant-groups/`) with their own layout; they never render inside or change the real app layout `AppShell`, so proposals can be compared without affecting the product.
 - Preview menus may only list features that exist in the real app menu; a test enforces this so mockups never imply features Griv lacks.
 - Standard dashboard pages render through `DashboardPage` (real `AppShell` + breadcrumbs + sample-data notice) and build UI from `src/components/griv/kit`; page-specific code lives in `src/components/griv/pages/<slug>/` and sample data in `src/lib/demo/`, so all pages stay visually consistent and easy to wire to a backend later.
