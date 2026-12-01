@@ -30,6 +30,13 @@ import type {
   FundingRecord,
   CardActivity,
 } from "@/lib/demo/cards";
+import { makeCommerce, LIVE_COMMERCE, TEST_COMMERCE, type CommercePayment } from "./commerce";
+export { BASE_COMMERCE, VA_BANKS, VA_TYPES, VA_STATUSES } from "./commerce";
+import type { PaymentLink } from "@/lib/demo/payment-links";
+import type { Invoice } from "@/lib/demo/invoice-model";
+import type { Order } from "@/lib/demo/order-model";
+import type { VirtualAccount } from "@/lib/demo/virtual-accounts";
+import type { Sale } from "@/lib/demo/pos";
 
 /** Payout fee schedule — defined here so the generator and the payouts module share it. */
 export const payoutFee = (amount: number, currency: Currency = "NGN") =>
@@ -57,6 +64,12 @@ export type SimDataset = {
   cardTransactions: CardTransaction[];
   cardFunding: FundingRecord[];
   cardActivity: CardActivity[];
+  /** Commerce records whose collected money is the same ledger rows Transactions shows. */
+  paymentLinks: PaymentLink[];
+  invoices: Invoice[];
+  orders: Order[];
+  virtualAccounts: VirtualAccount[];
+  posSales: Sale[];
 };
 
 /* ------------------------------- name pools ------------------------------- */
@@ -289,6 +302,40 @@ export function generateDataset(env: SimEnv): SimDataset {
     ledger.push(entry);
     if (status === "Successful") successfulPayments.push(entry);
   }
+
+  /* ---- commerce: links, invoices, orders, virtual accounts, POS receipts ---- */
+  /** Write one commerce collection into the shared ledger and hand back its reference. */
+  const money = (p: CommercePayment): string => {
+    const id = `GRV-${ref++}`;
+    ledger.push({
+      id,
+      date: p.date,
+      customer: p.customer.name,
+      email: p.customer.email,
+      type: "Payment",
+      channel: p.channel,
+      currency: p.currency,
+      amount: p.amount,
+      fee: feeFor(p.amount, p.currency),
+      status: p.status,
+      sourceChannel: p.sourceChannel,
+      payinType: "Pay-in",
+      accountId: p.accountId,
+      customerId: p.customer.id,
+      ...(p.linkId ? { linkId: p.linkId } : {}),
+      ...(p.invoiceId ? { invoiceId: p.invoiceId } : {}),
+      ...(p.orderId ? { orderId: p.orderId } : {}),
+    });
+    return id;
+  };
+  const commerce = makeCommerce({
+    rng,
+    customers,
+    scale: env === "live" ? LIVE_COMMERCE : TEST_COMMERCE,
+    money,
+    // Rows are mutated in place, so the account owns the collections it actually received.
+    ledger,
+  });
   // Refunds: ~2.5% of successful payments, referencing their parent.
   const refundCount = Math.floor(successfulPayments.length * 0.025);
   for (let i = 0; i < refundCount; i++) {
@@ -605,7 +652,24 @@ export function generateDataset(env: SimEnv): SimDataset {
     };
   });
 
-  return { env, customers, accounts, ledger, transfers, recipients, payouts, cards, cardTransactions, cardFunding, cardActivity };
+  return {
+    env,
+    customers,
+    accounts,
+    ledger,
+    transfers,
+    recipients,
+    payouts,
+    cards,
+    cardTransactions,
+    cardFunding,
+    cardActivity,
+    paymentLinks: commerce.paymentLinks,
+    invoices: commerce.invoices,
+    orders: commerce.orders,
+    virtualAccounts: commerce.virtualAccounts,
+    posSales: commerce.posSales,
+  };
 }
 
 /* ------------------------------ caching ------------------------------ */

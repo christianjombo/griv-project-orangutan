@@ -1,6 +1,13 @@
-// SAMPLE DATA — Nova Retail Lekki shop sales; no provider connectivity.
-import { createDemoStore } from "@/lib/demo-store";
-import { daysAgo } from "@/lib/dates";
+/**
+ * SAMPLE DATA — Nova Retail Lekki shop sales; no provider connectivity.
+ *
+ * Base receipts come from the simulation layer (src/lib/sim). POS receipts deliberately get
+ * no ledger row: Insights treats them as canonical sales that are never added to financial
+ * volume, so recording them as payments too would count the same money twice.
+ */
+import { createSimStore } from "@/lib/sim/store";
+import { getDataset, BASE_COMMERCE } from "@/lib/sim/dataset";
+
 export type SaleLine = { sku: string; name: string; label: string; price: number; qty: number };
 export type Sale = {
   id: string;
@@ -18,20 +25,13 @@ export type Sale = {
   staffName?: string;
   till?: string;
 };
-export const salesStore = createDemoStore<Sale[]>([
-  {
-    id: "POS-LK-1024",
-    time: daysAgo(0),
-    lines: [
-      { sku: "ZOBO-1L", name: "Zobo Hibiscus Drink 1L", label: "Default", price: 2000, qty: 2 },
-    ],
-    subtotal: 4000,
-    discount: 0,
-    vat: 300,
-    total: 4300,
-    customer: "Guest",
-    method: "Cash",
-    status: "Completed",
-    tendered: 5000,
-  },
-]);
+
+/** The original literal receipt; the full simulated collection lives in salesStore. */
+export const POS_SALES: Sale[] = BASE_COMMERCE.posSales;
+
+export const salesStore = createSimStore<Sale[]>(
+  "pos-sales",
+  (env) => getDataset(env).posSales,
+  { overlay: true },
+);
+export const useSales = () => salesStore.use();

@@ -27,6 +27,14 @@ export type LedgerEntry = {
   payinType?: "Pay-in" | "Funding";
   accountId: string;
   parentId?: string;
+  /** The payment link that collected this payment, when it came from one. */
+  linkId?: string;
+  /** The invoice this payment settles, when the customer paid an invoice. */
+  invoiceId?: string;
+  /** The commerce order this payment came from. */
+  orderId?: string;
+  /** The virtual collection account that received this payment. */
+  virtualAccountId?: string;
 };
 export const CHANNELS = ["Card", "Bank transfer", "USSD", "Virtual account", "Payment link", "POS"];
 

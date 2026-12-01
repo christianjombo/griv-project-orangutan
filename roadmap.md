@@ -29,6 +29,6 @@
 - [x] 9. Tests: determinism, referential integrity, cross-module reconciliation (192 passing)
 
 ## Follow-ups (not started)
-- [ ] 7. Migrate Invoices / Payment Links / Commerce (orders, POS, virtual accounts) onto sim-generated records with cross-references (ledger `linkId`/`invoiceId`/`orderId`)
+- [x] 7. Migrate Invoices / Payment Links / Commerce (orders, POS, virtual accounts) onto sim-generated records with cross-references (ledger `linkId`/`invoiceId`/`orderId`)
 - [ ] Griv AI UI redesign from the brief (conversation-first layout, rich response components, contextual drawer)
 - [ ] Simulated AI actions that write mutation-log events (fund card, create invoice) with confirmation previews

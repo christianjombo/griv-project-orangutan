@@ -25,7 +25,7 @@ import {
   ACCOUNT_TYPES,
   BANKS,
   TYPE_HELP,
-  VIRTUAL_ACCOUNTS,
+  virtualAccountsStore,
   type VirtualAccount,
 } from "@/lib/demo/virtual-accounts";
 import { fmtDate, inRange, type DateRange } from "@/lib/dates";
@@ -36,7 +36,7 @@ import { CreateAccount } from "./CreateAccount";
 import { accountVisibleTo, useViewer, useCan } from "@/lib/demo/settings/access";
 
 export function VirtualAccountsPage() {
-  const [allAccounts, setAccounts] = useState(VIRTUAL_ACCOUNTS);
+  const allAccounts = virtualAccountsStore.use();
   const viewer = useViewer();
   const canManage = useCan("virtual_accounts.manage");
   const accounts = allAccounts.filter((a) => accountVisibleTo(viewer, a.id));
@@ -312,7 +312,7 @@ export function VirtualAccountsPage() {
           account={active}
           onClose={() => setSelected(null)}
           onUpdate={(updated) =>
-            setAccounts((current) =>
+            virtualAccountsStore.set((current) =>
               current.map((account) => (account.id === updated.id ? updated : account)),
             )
           }
@@ -322,7 +322,7 @@ export function VirtualAccountsPage() {
         <CreateAccount
           onClose={() => setCreating(false)}
           onCreate={(account) => {
-            setAccounts((current) => [account, ...current]);
+            virtualAccountsStore.set((current) => [account, ...current]);
             clear();
             setCreating(false);
             setSelected(account.id);
