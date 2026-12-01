@@ -8,6 +8,7 @@ import { PRODUCT_LABELS } from "@/lib/hierarchy/model";
 import { PageTitle, Restricted } from "./Shell";
 import { Field } from "./Register";
 import { categoryIcons } from "./Overview";
+import { ServeHome } from "@/components/griv/serve/ServeHome";
 
 export function OperationWorkspace({ operationId }: { operationId: string }) {
   const account = useAccountWorkspace();
@@ -25,7 +26,9 @@ export function OperationWorkspace({ operationId }: { operationId: string }) {
   const Icon = categoryIcons[op.category];
   const ready = template.tasks.every((t) => Boolean(op.setup[t]?.trim()));
   const location = account.locations.find((l) => l.id === op.location_id);
+  const business = account.businesses.find((b) => b.id === op.business_id);
   const canEdit = account.canManageBusiness;
+  const isServe = template.product === "serve";
 
   return (
     <>
@@ -59,6 +62,23 @@ export function OperationWorkspace({ operationId }: { operationId: string }) {
           {ready ? "Setup complete" : "Setup required"}
         </span>
       </section>
+      {isServe && (
+        <section className="mb-10">
+          <ServeHome
+            meta={{
+              operationId: op.id,
+              operationName: op.name,
+              businessId: op.business_id,
+              businessName: business?.name ?? "Griv Business",
+              locationId: op.location_id,
+              locationName: location?.name ?? "Location",
+              currency: "NGN",
+            }}
+            ownerName={account.activeMembership?.display_name ?? "Operation Owner"}
+            canManageBusiness={canEdit}
+          />
+        </section>
+      )}
       <div className="grid gap-10 xl:grid-cols-[1.1fr_1fr]">
         <section>
           <h2 className="mb-5 text-xl font-semibold">Operation setup</h2>
@@ -174,8 +194,9 @@ export function OperationWorkspace({ operationId }: { operationId: string }) {
           ))}
         </div>
         <p className="mt-6 border-t pt-4 text-xs text-muted-foreground">
-          Initial setup and operating context are saved. Detailed {template.product} operational
-          workflows are upcoming; no live financial or stock movements execute here yet.
+          {isServe
+            ? "Griv Serve role workspaces above operate on browser-local state for this operation; electronic payments remain simulated until live providers are connected."
+            : `Initial setup and operating context are saved. Detailed ${template.product} operational workflows are upcoming; no live financial or stock movements execute here yet.`}
         </p>
       </section>
     </>

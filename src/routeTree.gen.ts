@@ -72,6 +72,7 @@ import { Route as WorkspaceStructureRouteImport } from './routes/workspace.struc
 import { Route as WorkspaceWorkforceRouteImport } from './routes/workspace.workforce'
 import { Route as InvoicesInvoiceIdEditRouteImport } from './routes/invoices.$invoiceId_.edit'
 import { Route as PaymentLinksLinkIdEditRouteImport } from './routes/payment-links.$linkId_.edit'
+import { Route as OperationsOperationIdServeWorkspaceRouteImport } from './routes/operations.$operationId_.serve.$workspace'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -388,6 +389,12 @@ const PaymentLinksLinkIdEditRoute = PaymentLinksLinkIdEditRouteImport.update({
   path: '/$linkId/edit',
   getParentRoute: () => PaymentLinksRoute,
 } as any)
+const OperationsOperationIdServeWorkspaceRoute =
+  OperationsOperationIdServeWorkspaceRouteImport.update({
+    id: '/operations/$operationId_/serve/$workspace',
+    path: '/operations/$operationId/serve/$workspace',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -453,6 +460,7 @@ export interface FileRoutesByFullPath {
   '/workspace/': typeof WorkspaceIndexRoute
   '/invoices/$invoiceId/edit': typeof InvoicesInvoiceIdEditRoute
   '/payment-links/$linkId/edit': typeof PaymentLinksLinkIdEditRoute
+  '/operations/$operationId/serve/$workspace': typeof OperationsOperationIdServeWorkspaceRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -512,6 +520,7 @@ export interface FileRoutesByTo {
   '/workspace': typeof WorkspaceIndexRoute
   '/invoices/$invoiceId/edit': typeof InvoicesInvoiceIdEditRoute
   '/payment-links/$linkId/edit': typeof PaymentLinksLinkIdEditRoute
+  '/operations/$operationId/serve/$workspace': typeof OperationsOperationIdServeWorkspaceRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -578,6 +587,7 @@ export interface FileRoutesById {
   '/workspace/': typeof WorkspaceIndexRoute
   '/invoices/$invoiceId_/edit': typeof InvoicesInvoiceIdEditRoute
   '/payment-links/$linkId_/edit': typeof PaymentLinksLinkIdEditRoute
+  '/operations/$operationId_/serve/$workspace': typeof OperationsOperationIdServeWorkspaceRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -645,6 +655,7 @@ export interface FileRouteTypes {
     | '/workspace/'
     | '/invoices/$invoiceId/edit'
     | '/payment-links/$linkId/edit'
+    | '/operations/$operationId/serve/$workspace'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -704,6 +715,7 @@ export interface FileRouteTypes {
     | '/workspace'
     | '/invoices/$invoiceId/edit'
     | '/payment-links/$linkId/edit'
+    | '/operations/$operationId/serve/$workspace'
   id:
     | '__root__'
     | '/'
@@ -769,6 +781,7 @@ export interface FileRouteTypes {
     | '/workspace/'
     | '/invoices/$invoiceId_/edit'
     | '/payment-links/$linkId_/edit'
+    | '/operations/$operationId_/serve/$workspace'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -814,6 +827,7 @@ export interface RootRouteChildren {
   MerchantGroupsCompareRoute: typeof MerchantGroupsCompareRoute
   OperationsOperationIdRoute: typeof OperationsOperationIdRoute
   MerchantGroupsIndexRoute: typeof MerchantGroupsIndexRoute
+  OperationsOperationIdServeWorkspaceRoute: typeof OperationsOperationIdServeWorkspaceRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1259,6 +1273,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PaymentLinksLinkIdEditRouteImport
       parentRoute: typeof PaymentLinksRoute
     }
+    '/operations/$operationId_/serve/$workspace': {
+      id: '/operations/$operationId_/serve/$workspace'
+      path: '/operations/$operationId/serve/$workspace'
+      fullPath: '/operations/$operationId/serve/$workspace'
+      preLoaderRoute: typeof OperationsOperationIdServeWorkspaceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -1411,6 +1432,8 @@ const rootRouteChildren: RootRouteChildren = {
   MerchantGroupsCompareRoute: MerchantGroupsCompareRoute,
   OperationsOperationIdRoute: OperationsOperationIdRoute,
   MerchantGroupsIndexRoute: MerchantGroupsIndexRoute,
+  OperationsOperationIdServeWorkspaceRoute:
+    OperationsOperationIdServeWorkspaceRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

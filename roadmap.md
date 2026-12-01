@@ -57,3 +57,11 @@
 - [ ] Working API credentials, real webhooks, usage logs and Live financial processing — blocked on secure issuing/execution services.
 - [ ] Detailed product operations and shared financial/inventory execution — waiting for individual product specifications; deliberately not started.
 - [ ] Complete typed catalog/room/rate editors, additional product workspaces and shared-service screens — outside this first functioning vertical slice; incomplete, not represented as delivered.
+
+## Griv Serve — Hospitality Operations & Eight Role Workspaces
+- [x] Pure Griv Serve domain layer (`src/lib/serve/`): zones, VIP tables, stations (incl. cross-operation routing), registers, menu items with 45 ml / 90 ml portions & recipes, guest sessions, tabs, idempotent orders, fulfillment tickets, bills, equal/by-item/custom splits, cash & simulated electronic payments, refunds, register shifts, inter-location non-revenue transfers, goods receipts, waste, counts, separated procurement/payment authorization, approvals, disputes, finance reconciliation, day closeout, and audit trail.
+- [x] Eight role-specific operational workspaces (`floor`, `bar`, `kitchen`, `cashier`, `floor-manager`, `inventory`, `manager`, `finance`) plus `setup` under `/operations/$operationId/serve/$workspace`, mounted from Serve operations on `/operations/$operationId`.
+- [x] On-demand fictional scenario loader (Eni Stores + Emmanuel VIP journey, Single Restaurant, Club Uranium) into user-owned Serve operations.
+- [x] Automated domain & VIP test suite (`src/test/serve-domain.test.ts`, 8 tests covering all acceptance rules and 10 VIP variants) and Playwright verification across all eight workspaces + mobile width.
+- [ ] Multi-device backend persistence & server-enforced authorization for Griv Serve — currently browser-local (`griv:serve:<operationId>`) behind `ServeRepository` per user preference.
+- [ ] Live electronic payment terminals, bank transfer verification, fiscal receipt printing, and supplier payout execution — blocked on live payment/hardware provider integration.
