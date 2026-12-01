@@ -116,7 +116,7 @@ export function Overview() {
         <PageTitle
           eyebrow="ACCOUNT BUSINESS OVERVIEW"
           title={`Good to see you, ${session?.profile?.display_name.split(" ")[0] || "there"}.`}
-          description={`Managing ${biz.name} under your Griv account (${session?.user?.email}).`}
+          description={`${account.canManageBusiness ? "Managing" : "Working in"} ${biz.name} under your Griv account (${session?.user?.email}).`}
           action={
             account.canManageBusiness ? (
               <Button asChild>
