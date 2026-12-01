@@ -1,12 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { BusinessRegistration } from "@/components/griv/rebuild/BusinessRegistration";
+import { BusinessOnboardingWizard } from "@/components/griv/onboarding/BusinessOnboardingWizard";
 import { platformHead } from "@/lib/sim/rebuild/head";
 
 export const Route = createFileRoute("/businesses/new")({
   head: () =>
     platformHead(
-      "Register a business",
-      "Register a business under your authenticated Griv account with dynamic category, legal form, and jurisdiction requirements.",
+      "Set up your business",
+      "Configure your business structure, location, activities, payment preferences, and workspace in seven short steps.",
     ),
-  component: BusinessRegistration,
+  component: BusinessOnboardingWizard,
 });

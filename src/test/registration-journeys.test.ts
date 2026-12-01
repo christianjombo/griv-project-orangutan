@@ -118,8 +118,8 @@ describe("Separated registration & business creation journeys", () => {
   it("sanitizes post-auth redirect paths to same-origin routes only", () => {
     expect(sanitizeRedirect("/businesses/new")).toBe("/businesses/new");
     expect(sanitizeRedirect("/invitations")).toBe("/invitations");
-    expect(sanitizeRedirect("https://evil.example/phish")).toBe("/account/welcome");
-    expect(sanitizeRedirect("//evil.example")).toBe("/account/welcome");
+    expect(sanitizeRedirect("https://evil.example/phish")).toBe("/welcome");
+    expect(sanitizeRedirect("//evil.example")).toBe("/welcome");
   });
 
   it("registers all separated journey routes in the TanStack route tree", () => {

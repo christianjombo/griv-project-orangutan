@@ -47,9 +47,9 @@ export function Workforce() {
       <div className="mb-6 flex gap-3 border-y py-4">
         <ShieldCheck className="size-5 shrink-0 text-primary" />
         <p className="text-sm text-muted-foreground">
-          Invitations are saved to Lovable Cloud and enforced by scoped permissions. Automated
-          invitation emails are not connected yet—ask the invited person to sign in with their
-          invited email and open <strong>/invitations</strong>.
+          Invitations are saved locally in this browser with scoped operation permissions. Automated
+          invitation emails are not connected—ask the invited person to sign in with their invited
+          email in this browser and open <strong>/invitations</strong>.
         </p>
       </div>
       <div className="overflow-x-auto">

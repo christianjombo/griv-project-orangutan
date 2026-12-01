@@ -3,7 +3,11 @@ import { Link } from "@tanstack/react-router";
 import { ArrowRight, MapPin, CircleCheck, Circle, Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { templates } from "@/lib/sim/rebuild/model";
-import { saveAccountOperationSetup, useAccountWorkspace } from "@/lib/account/workspace";
+import {
+  assignAccountOperationLocation,
+  saveAccountOperationSetup,
+  useAccountWorkspace,
+} from "@/lib/account/workspace";
 import { PRODUCT_LABELS } from "@/lib/hierarchy/model";
 import { PageTitle, Restricted } from "./Shell";
 import { Field } from "./Register";
@@ -26,7 +30,11 @@ export function OperationWorkspace({ operationId }: { operationId: string }) {
   const template = templates[op.category];
   const Icon = categoryIcons[op.category];
   const ready = template.tasks.every((t) => Boolean(op.setup[t]?.trim()));
-  const location = account.locations.find((l) => l.id === op.location_id);
+  const location = op.location_id
+    ? account.locations.find((l) => l.id === op.location_id)
+    : undefined;
+  const businessLocations = account.locations.filter((l) => l.business_id === op.business_id);
+  const opZones = account.zones.filter((z) => z.operationId === op.id);
   const business = account.businesses.find((b) => b.id === op.business_id);
   const canEdit = account.canManageBusiness;
   const isServe = template.product === "serve";
@@ -35,7 +43,7 @@ export function OperationWorkspace({ operationId }: { operationId: string }) {
   return (
     <>
       <PageTitle
-        eyebrow={`${PRODUCT_LABELS[template.product]} / ${location?.name ?? "Location"}`}
+        eyebrow={`${PRODUCT_LABELS[template.product]} / ${location?.name ?? "Location assignment required"}`}
         title={op.name}
         description={`${template.label} · ${ready ? "Setup complete" : "Operation setup in progress"}`}
         action={
@@ -72,8 +80,8 @@ export function OperationWorkspace({ operationId }: { operationId: string }) {
               operationName: op.name,
               businessId: op.business_id,
               businessName: business?.name ?? "Griv Business",
-              locationId: op.location_id,
-              locationName: location?.name ?? "Location",
+              locationId: op.location_id ?? `unassigned_${op.business_id}`,
+              locationName: location?.name ?? "Unassigned location",
               currency: "NGN",
             }}
             ownerName={account.activeMembership?.display_name ?? "Operation Owner"}
@@ -89,8 +97,8 @@ export function OperationWorkspace({ operationId }: { operationId: string }) {
               operationName: op.name,
               businessId: op.business_id,
               businessName: business?.name ?? "Griv Business",
-              locationId: op.location_id,
-              locationName: location?.name ?? "Location",
+              locationId: op.location_id ?? `unassigned_${op.business_id}`,
+              locationName: location?.name ?? "Unassigned location",
               currency: "NGN",
             }}
             ownerName={account.activeMembership?.display_name ?? "Store Manager"}
@@ -176,11 +184,46 @@ export function OperationWorkspace({ operationId }: { operationId: string }) {
           <h2 className="mb-5 text-xl font-semibold">Operating context</h2>
           <div className="flex gap-3 border-t py-4">
             <MapPin className="size-5 text-muted-foreground" />
-            <div>
-              <p className="text-sm font-semibold">{location?.name}</p>
-              <p className="mt-1 text-xs text-muted-foreground">{location?.address}</p>
+            <div className="flex-1">
+              <p className="text-sm font-semibold">
+                {location?.name ?? "Location assignment required"}
+              </p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {location
+                  ? location.address || "Operating address pending"
+                  : "Assign a physical Location before marking this operation ready."}
+              </p>
+              {!location && canEdit && businessLocations.length > 0 && (
+                <select
+                  aria-label="Assign location"
+                  className="field mt-2 h-9 text-xs"
+                  defaultValue=""
+                  onChange={(e) => {
+                    if (e.target.value) {
+                      void assignAccountOperationLocation(op.id, e.target.value);
+                    }
+                  }}
+                >
+                  <option value="">Choose a location…</option>
+                  {businessLocations.map((l) => (
+                    <option key={l.id} value={l.id}>
+                      {l.name}
+                    </option>
+                  ))}
+                </select>
+              )}
             </div>
           </div>
+          {opZones.length > 0 && (
+            <div className="border-t py-4">
+              <h3 className="text-sm font-semibold">Configured zones</h3>
+              <ul className="mt-2 space-y-1 text-sm text-muted-foreground">
+                {opZones.map((z) => (
+                  <li key={z.id}>{z.name} (Zone)</li>
+                ))}
+              </ul>
+            </div>
+          )}
           <div className="border-t py-4">
             <h3 className="text-sm font-semibold">Assigned team</h3>
             {account.memberships

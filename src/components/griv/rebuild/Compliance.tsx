@@ -25,6 +25,7 @@ export function Compliance() {
           </h2>
           <p className="mt-2 text-sm text-muted-foreground">
             {biz.country} · {biz.legal_form}
+            {biz.is_registered && biz.registered_name ? ` · Registered as ${biz.registered_name}` : ""}
             {biz.registration_number ? ` · Ref: ${biz.registration_number}` : ""}. Completing
             business registration never automatically verifies your legal entity.
           </p>

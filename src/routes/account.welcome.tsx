@@ -1,12 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { AccountWelcome } from "@/components/griv/rebuild/AccountWelcome";
+import { WelcomeScreen } from "@/components/griv/onboarding/WelcomeScreen";
 import { platformHead } from "@/lib/sim/rebuild/head";
 
 export const Route = createFileRoute("/account/welcome")({
   head: () =>
     platformHead(
-      "Your Griv account",
-      "Register your first business, add another business, or accept a team invitation under your Griv account.",
+      "Welcome to Griv",
+      "Your account is set up. Start configuring your business now or explore your workspace first.",
     ),
-  component: AccountWelcome,
+  component: WelcomeScreen,
 });

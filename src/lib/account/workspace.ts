@@ -1,68 +1,41 @@
 import { useEffect, useSyncExternalStore } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
 import type { Category, Role } from "@/lib/sim/rebuild/model";
 import {
-  buildIntendedOperations,
   dynamicRegistrationPlan,
-  type BusinessRegistrationDraft,
 } from "@/lib/sim/rebuild/registration";
+import {
+  acceptInvitationInState,
+  addLocationInState,
+  addOperationInState,
+  assignOperationLocationInState,
+  createInvitationInState,
+  getAuthorizedOrganizations,
+  getOnboardingState,
+  normalizeEmail,
+  saveOperationSetupInState,
+  submitAccessRequestInState,
+  updateOnboardingState,
+  useOnboardingStore,
+  type LocalAccessRequest,
+  type LocalBusiness,
+  type LocalInvitation,
+  type LocalLocation,
+  type LocalMembership,
+  type LocalOperation,
+  type LocalOrganization,
+  type LocalZone,
+  type BusinessOnboardingDraft,
+} from "@/lib/onboarding";
 import { useAccountSession } from "./auth";
 
-export interface AccountBusiness {
-  id: string;
-  owner_user_id: string;
-  name: string;
-  category: Category;
-  organization_name: string | null;
-  country: string;
-  city: string;
-  legal_form: string;
-  registration_number: string;
-  category_details: Record<string, string>;
-  requested_capabilities: string[];
-  verification_requirements: string[];
-  verification_status: "Information required" | "Under review";
-  created_at: string;
-}
-
-export interface AccountLocation {
-  id: string;
-  business_id: string;
-  name: string;
-  address: string;
-}
-
-export interface AccountOperation {
-  id: string;
-  business_id: string;
-  location_id: string;
-  name: string;
-  category: Category;
-  setup: Record<string, string>;
-}
-
-export interface AccountMembership {
-  id: string;
-  business_id: string;
-  user_id: string;
-  display_name: string;
-  email: string;
-  role: Role;
-  operation_ids: string[];
-  status: "Active" | "Suspended";
-}
-
-export interface AccountInvitation {
-  id: string;
-  business_id: string;
-  invitee_name: string;
-  invitee_email: string;
-  role: "manager" | "employee" | "developer";
-  operation_ids: string[];
-  status: "Invited" | "Accepted" | "Revoked";
-  created_at: string;
-}
+export type AccountBusiness = LocalBusiness;
+export type AccountLocation = LocalLocation;
+export type AccountOperation = LocalOperation;
+export type AccountMembership = LocalMembership;
+export type AccountInvitation = LocalInvitation;
+export type AccountZone = LocalZone;
+export type AccountOrganization = LocalOrganization;
+export type AccountAccessRequest = LocalAccessRequest;
 
 export interface PendingMyInvitation {
   id: string;
@@ -113,8 +86,9 @@ function hydrateActiveBiz() {
 
 export function useAccountWorkspace() {
   const { data: session } = useAccountSession();
+  const { state, hydrated } = useOnboardingStore();
   const userId = session?.user?.id ?? null;
-  const queryClient = useQueryClient();
+  const userEmail = session?.user?.email ? normalizeEmail(session.user.email) : "";
 
   const selectedBiz = useSyncExternalStore(
     (cb) => {
@@ -126,47 +100,59 @@ export function useAccountWorkspace() {
   );
   useEffect(hydrateActiveBiz, []);
 
-  const workspaceQuery = useQuery({
-    queryKey: [...ACCOUNT_WORKSPACE_KEY, userId],
-    enabled: Boolean(userId),
-    queryFn: async () => {
-      const [bizRes, locRes, opRes, memRes, invRes] = await Promise.all([
-        supabase.from("griv_businesses").select("*").order("created_at", { ascending: true }).limit(100),
-        supabase.from("griv_locations").select("*").order("created_at", { ascending: true }).limit(200),
-        supabase.from("griv_operations").select("*").order("created_at", { ascending: true }).limit(300),
-        supabase.from("griv_memberships").select("*").order("created_at", { ascending: true }).limit(300),
-        supabase.from("griv_invitations").select("*").order("created_at", { ascending: false }).limit(200),
-      ]);
-      if (bizRes.error) throw bizRes.error;
-      if (locRes.error) throw locRes.error;
-      if (opRes.error) throw opRes.error;
-      if (memRes.error) throw memRes.error;
-      return {
-        businesses: (bizRes.data ?? []) as unknown as AccountBusiness[],
-        locations: (locRes.data ?? []) as unknown as AccountLocation[],
-        operations: (opRes.data ?? []) as unknown as AccountOperation[],
-        memberships: (memRes.data ?? []) as unknown as AccountMembership[],
-        invitations: (invRes.data ?? []) as unknown as AccountInvitation[],
-      };
-    },
-  });
+  const visibleBusinessIds = new Set(
+    userId
+      ? state.businesses
+          .filter(
+            (b) =>
+              b.owner_user_id === userId ||
+              state.memberships.some(
+                (m) => m.business_id === b.id && m.user_id === userId && m.status === "Active",
+              ),
+          )
+          .map((b) => b.id)
+      : [],
+  );
 
-  const pendingInvitesQuery = useQuery({
-    queryKey: [...MY_INVITATIONS_KEY, userId],
-    enabled: Boolean(userId),
-    queryFn: async () => {
-      const { data, error } = await supabase.rpc("get_my_griv_invitations");
-      if (error) throw error;
-      return (data ?? []) as unknown as PendingMyInvitation[];
-    },
-  });
+  const businesses = state.businesses.filter((b) => visibleBusinessIds.has(b.id));
+  const locations = state.locations.filter((l) => visibleBusinessIds.has(l.business_id));
+  const operations = state.operations.filter((o) => visibleBusinessIds.has(o.business_id));
+  const zones = state.zones.filter((z) => visibleBusinessIds.has(z.businessId));
+  const memberships = state.memberships.filter((m) => visibleBusinessIds.has(m.business_id));
+  const invitations = state.invitations.filter((i) => visibleBusinessIds.has(i.business_id));
+  const organizations = userId ? getAuthorizedOrganizations(state, userId) : [];
+  const activeDraft: BusinessOnboardingDraft | null = userId
+    ? state.drafts.find((d) => d.ownerUserId === userId && d.status === "in_progress") ?? null
+    : null;
+  const myAccessRequests = userId
+    ? state.accessRequests.filter((r) => r.requesterUserId === userId)
+    : [];
 
-  const businesses = workspaceQuery.data?.businesses ?? [];
-  const locations = workspaceQuery.data?.locations ?? [];
-  const operations = workspaceQuery.data?.operations ?? [];
-  const memberships = workspaceQuery.data?.memberships ?? [];
-  const invitations = workspaceQuery.data?.invitations ?? [];
-  const myPendingInvitations = pendingInvitesQuery.data ?? [];
+  const myPendingInvitations: PendingMyInvitation[] =
+    userId && userEmail
+      ? state.invitations
+          .filter((i) => i.status === "Invited" && normalizeEmail(i.invitee_email) === userEmail)
+          .map((i) => {
+            const biz = state.businesses.find((b) => b.id === i.business_id);
+            const opNames = i.operation_ids
+              .map((oid) => state.operations.find((o) => o.id === oid)?.name)
+              .filter((v): v is string => Boolean(v));
+            return {
+              id: i.id,
+              business_id: i.business_id,
+              business_name: biz?.name ?? "Griv Business",
+              business_city: biz?.city ?? "",
+              business_country: biz?.country ?? "",
+              invitee_name: i.invitee_name,
+              invitee_email: i.invitee_email,
+              role: i.role,
+              operation_ids: i.operation_ids,
+              operation_names: opNames,
+              status: i.status,
+              created_at: i.created_at,
+            };
+          })
+      : [];
 
   const activeBusiness =
     businesses.find((b) => b.id === selectedBiz) ?? businesses[0] ?? null;
@@ -183,6 +169,7 @@ export function useAccountWorkspace() {
             role: "owner" as Role,
             operation_ids: operations.filter((o) => o.business_id === activeBusiness.id).map((o) => o.id),
             status: "Active" as const,
+            created_at: activeBusiness.created_at,
           }
         : null)
     : null;
@@ -203,20 +190,21 @@ export function useAccountWorkspace() {
     : [];
 
   const refresh = async () => {
-    await Promise.all([
-      queryClient.invalidateQueries({ queryKey: ACCOUNT_WORKSPACE_KEY }),
-      queryClient.invalidateQueries({ queryKey: MY_INVITATIONS_KEY }),
-    ]);
+    // Local store updates synchronously via useSyncExternalStore
   };
 
   return {
-    isLoading: workspaceQuery.isLoading,
+    isLoading: !hydrated,
     businesses,
     locations,
     operations,
+    zones,
+    organizations,
     memberships,
     invitations,
     myPendingInvitations,
+    myAccessRequests,
+    activeDraft,
     activeBusiness,
     activeMembership,
     activeRole,
@@ -227,47 +215,13 @@ export function useAccountWorkspace() {
   };
 }
 
-export async function submitBusinessRegistration(draft: BusinessRegistrationDraft) {
-  const intendedOps = buildIntendedOperations(draft);
-  const plan = dynamicRegistrationPlan({
-    category: draft.category,
-    legalForm: draft.legalForm,
-    country: draft.country,
-    intendedCategories: intendedOps.map((o) => o.category),
-    requestedCapabilities: draft.requestedCapabilities,
-  });
-
-  const { data, error } = await supabase.rpc("register_griv_business", {
-    _name: draft.businessName.trim(),
-    _category: draft.category,
-    _country: draft.country,
-    _city: draft.city.trim(),
-    _legal_form: draft.legalForm,
-    _registration_number: draft.registrationNumber.trim(),
-    _category_details: draft.details,
-    _requested_capabilities: draft.requestedCapabilities,
-    _verification_requirements: plan.verificationChecklist,
-    _organization_name: draft.organizationName.trim(),
-    _location_name: draft.locationName.trim(),
-    _location_address: draft.address.trim(),
-    _operations: intendedOps as unknown as never,
-  });
-  if (error) throw error;
-  const row = Array.isArray(data) ? data[0] : data;
-  if (!row?.business_id) throw new Error("Unable to confirm business registration.");
-  setActiveAccountBusinessId(row.business_id);
-  return row as { business_id: string; location_id: string; first_operation_id: string };
-}
-
 export async function acceptPendingInvitation(invitationId: string) {
-  const { data, error } = await supabase.rpc("accept_griv_invitation", {
-    _invitation_id: invitationId,
-  });
-  if (error) throw error;
-  const row = Array.isArray(data) ? data[0] : data;
-  if (!row?.business_id) throw new Error("Unable to confirm invitation acceptance.");
-  setActiveAccountBusinessId(row.business_id);
-  return row as { business_id: string; first_operation_id: string | null };
+  const prev = getOnboardingState();
+  if (!prev.activeSessionUserId) throw new Error("Sign in to accept an invitation.");
+  const out = acceptInvitationInState(prev, prev.activeSessionUserId, invitationId);
+  updateOnboardingState(() => out.state);
+  setActiveAccountBusinessId(out.businessId);
+  return { business_id: out.businessId, first_operation_id: out.firstOperationId };
 }
 
 export async function createAccountInvitation(input: {
@@ -278,34 +232,31 @@ export async function createAccountInvitation(input: {
   role: "manager" | "employee" | "developer";
   operationIds: string[];
 }) {
-  const { error } = await supabase.from("griv_invitations").insert({
-    business_id: input.businessId,
-    invited_by_user_id: input.invitedByUserId,
-    invitee_name: input.inviteeName.trim(),
-    invitee_email: input.inviteeEmail.trim().toLowerCase(),
-    role: input.role,
-    operation_ids: input.operationIds,
-    status: "Invited",
-  });
-  if (error) throw error;
+  updateOnboardingState((prev) => createInvitationInState(prev, input));
 }
 
 export async function saveAccountOperationSetup(
   operationId: string,
   nextSetup: Record<string, string>,
 ) {
-  const { error } = await supabase
-    .from("griv_operations")
-    .update({ setup: nextSetup })
-    .eq("id", operationId);
-  if (error) throw error;
+  updateOnboardingState((prev) => {
+    if (!prev.activeSessionUserId) throw new Error("Sign in to update operation setup.");
+    return saveOperationSetupInState(prev, prev.activeSessionUserId, operationId, nextSetup);
+  });
+}
+
+export async function assignAccountOperationLocation(operationId: string, locationId: string) {
+  updateOnboardingState((prev) => {
+    if (!prev.activeSessionUserId) throw new Error("Sign in to assign a location.");
+    return assignOperationLocationInState(prev, prev.activeSessionUserId, operationId, locationId);
+  });
 }
 
 export async function addAccountLocation(businessId: string, name: string, address: string) {
-  const { error } = await supabase
-    .from("griv_locations")
-    .insert({ business_id: businessId, name: name.trim(), address: address.trim() });
-  if (error) throw error;
+  updateOnboardingState((prev) => {
+    if (!prev.activeSessionUserId) throw new Error("Sign in to add a location.");
+    return addLocationInState(prev, prev.activeSessionUserId, businessId, name, address);
+  });
 }
 
 export async function addAccountOperation(
@@ -314,33 +265,31 @@ export async function addAccountOperation(
   name: string,
   category: Category,
 ) {
-  const { error } = await supabase.from("griv_operations").insert({
-    business_id: businessId,
-    location_id: locationId,
-    name: name.trim(),
-    category,
-    setup: {},
+  updateOnboardingState((prev) => {
+    if (!prev.activeSessionUserId) throw new Error("Sign in to add an operation.");
+    return addOperationInState(prev, prev.activeSessionUserId, businessId, locationId, name, category);
   });
-  if (error) throw error;
 }
 
 export async function toggleAccountMembershipStatus(
   membershipId: string,
   nextStatus: "Active" | "Suspended",
 ) {
-  const { error } = await supabase
-    .from("griv_memberships")
-    .update({ status: nextStatus })
-    .eq("id", membershipId);
-  if (error) throw error;
+  updateOnboardingState((prev) => ({
+    ...prev,
+    memberships: prev.memberships.map((m) =>
+      m.id === membershipId ? { ...m, status: nextStatus } : m,
+    ),
+  }));
 }
 
 export async function revokeAccountInvitation(invitationId: string) {
-  const { error } = await supabase
-    .from("griv_invitations")
-    .update({ status: "Revoked" })
-    .eq("id", invitationId);
-  if (error) throw error;
+  updateOnboardingState((prev) => ({
+    ...prev,
+    invitations: prev.invitations.map((i) =>
+      i.id === invitationId ? { ...i, status: "Revoked" } : i,
+    ),
+  }));
 }
 
 export async function updateAccountBusinessCapabilities(
@@ -355,12 +304,23 @@ export async function updateAccountBusinessCapabilities(
     intendedCategories: operationCategories,
     requestedCapabilities: nextCapabilities,
   });
-  const { error } = await supabase
-    .from("griv_businesses")
-    .update({
-      requested_capabilities: nextCapabilities,
-      verification_requirements: plan.verificationChecklist,
-    })
-    .eq("id", business.id);
-  if (error) throw error;
+  updateOnboardingState((prev) => ({
+    ...prev,
+    businesses: prev.businesses.map((b) =>
+      b.id === business.id
+        ? {
+            ...b,
+            requested_capabilities: nextCapabilities,
+            verification_requirements: plan.verificationChecklist,
+          }
+        : b,
+    ),
+  }));
+}
+
+export async function submitAccountAccessRequest(businessReference: string, note: string) {
+  updateOnboardingState((prev) => {
+    if (!prev.activeSessionUserId) throw new Error("Sign in to request access.");
+    return submitAccessRequestInState(prev, prev.activeSessionUserId, businessReference, note);
+  });
 }

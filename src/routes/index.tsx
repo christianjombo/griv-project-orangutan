@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Shell } from "@/components/griv/rebuild/Shell";
 import { Overview } from "@/components/griv/rebuild/Overview";
-import { RegisterHub } from "@/components/griv/rebuild/RegisterHub";
+import { GetStartedScreen } from "@/components/griv/onboarding/GetStartedScreen";
 import { useAccountSession } from "@/lib/account/auth";
 import { platformHead } from "@/lib/sim/rebuild/head";
 
@@ -30,5 +30,5 @@ function HomeRoute() {
       </Shell>
     );
   }
-  return <RegisterHub />;
+  return <GetStartedScreen initialMode="signup" />;
 }

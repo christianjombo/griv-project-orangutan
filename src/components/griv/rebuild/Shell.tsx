@@ -289,7 +289,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <div className="flex flex-wrap items-center gap-2 sm:gap-3">
             <span className="flex items-center gap-1.5 rounded-md bg-cream px-2.5 py-1.5 text-xs font-medium text-foreground">
               <span className="size-1.5 rounded-full bg-primary" />
-              Griv Production
+              Griv · Browser storage
             </span>
             {account.myPendingInvitations.length > 0 && (
               <Button variant="outline" size="sm" asChild>

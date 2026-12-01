@@ -3,14 +3,21 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, Check, MailCheck, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAccountSession } from "@/lib/account/auth";
-import { acceptPendingInvitation, useAccountWorkspace } from "@/lib/account/workspace";
+import {
+  acceptPendingInvitation,
+  submitAccountAccessRequest,
+  useAccountWorkspace,
+} from "@/lib/account/workspace";
 
 export function InvitationsPage() {
   const navigate = useNavigate();
   const { data: session, isLoading: sessionLoading } = useAccountSession();
-  const { myPendingInvitations, refresh } = useAccountWorkspace();
+  const { myPendingInvitations, myAccessRequests, refresh } = useAccountWorkspace();
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState("");
+  const [businessRef, setBusinessRef] = useState("");
+  const [requestNote, setRequestNote] = useState("");
+  const [requestSent, setRequestSent] = useState(false);
   const user = session?.user ?? null;
 
   const handleAccept = async (invitationId: string) => {
@@ -113,7 +120,7 @@ export function InvitationsPage() {
                     Check again
                   </Button>
                   <Button variant="ghost" asChild>
-                    <Link to="/account/welcome">Back to account hub</Link>
+                    <Link to="/workspace">Back to workspace</Link>
                   </Button>
                 </div>
               </div>
@@ -146,6 +153,77 @@ export function InvitationsPage() {
                 </div>
               ))
             )}
+
+            <div className="mt-8 rounded-lg border border-border p-6">
+              <h2 className="text-lg font-semibold">Request access to a business</h2>
+              <p className="mt-1.5 text-sm text-muted-foreground">
+                Entering a business name never grants automatic access. Your request stays pending
+                until an authorized administrator invites or approves your account.
+              </p>
+              <form
+                className="mt-4 space-y-3"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  setError("");
+                  setRequestSent(false);
+                  if (!businessRef.trim()) {
+                    setError("Enter the business name or reference.");
+                    return;
+                  }
+                  void submitAccountAccessRequest(businessRef, requestNote)
+                    .then(() => {
+                      setBusinessRef("");
+                      setRequestNote("");
+                      setRequestSent(true);
+                    })
+                    .catch((err) =>
+                      setError(err instanceof Error ? err.message : "Could not submit request."),
+                    );
+                }}
+              >
+                <input
+                  aria-label="Business name or reference"
+                  className="field"
+                  placeholder="Business name or reference"
+                  value={businessRef}
+                  onChange={(e) => setBusinessRef(e.target.value)}
+                  maxLength={120}
+                />
+                <input
+                  aria-label="Role or message (optional)"
+                  className="field"
+                  placeholder="Your role or note for the business admin (optional)"
+                  value={requestNote}
+                  onChange={(e) => setRequestNote(e.target.value)}
+                  maxLength={200}
+                />
+                <Button type="submit" variant="outline">
+                  Submit access request
+                </Button>
+                {requestSent && (
+                  <p role="status" className="text-xs text-credit">
+                    Access request recorded as Pending review. You will only gain access once
+                    approved by an administrator.
+                  </p>
+                )}
+              </form>
+              {myAccessRequests.length > 0 && (
+                <div className="mt-4 space-y-2 border-t pt-4">
+                  <p className="text-xs font-semibold text-muted-foreground">Your pending requests</p>
+                  {myAccessRequests.map((req) => (
+                    <div
+                      key={req.id}
+                      className="flex items-center justify-between rounded-md border bg-muted/20 px-3 py-2 text-xs"
+                    >
+                      <span className="font-medium text-foreground">{req.businessReference}</span>
+                      <span className="rounded bg-highlight/60 px-2 py-0.5 text-highlight-foreground">
+                        {req.status}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
           </section>
         )}
       </main>

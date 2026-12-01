@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { AuthJourney } from "@/components/griv/rebuild/AuthJourney";
+import { GetStartedScreen } from "@/components/griv/onboarding/GetStartedScreen";
 import { platformHead } from "@/lib/sim/rebuild/head";
 
 type AuthSearch = {
@@ -31,8 +31,8 @@ export const Route = createFileRoute("/auth")({
 function AuthRouteComponent() {
   const { mode, redirect } = Route.useSearch();
   return (
-    <AuthJourney
-      {...(mode ? { initialMode: mode } : {})}
+    <GetStartedScreen
+      initialMode={mode === "signin" ? "signin" : "signup"}
       {...(redirect ? { redirectTo: redirect } : {})}
     />
   );

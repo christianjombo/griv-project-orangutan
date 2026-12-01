@@ -1,0 +1,6 @@
+# Griv Account & Adaptive Business Onboarding (`src/lib/onboarding/`)
+
+- All account identities, 6-digit email verification records, resumable 7-step business onboarding drafts, organizations, businesses, locations, operations, zones, memberships, invitations, access requests, and audit logs live in browser `localStorage` under `griv:production-local:v1` behind `OnboardingRepository` (per explicit user preference: no custom backend or Lovable Cloud calls).
+- Pure domain rules (`rules.ts`) and pure state transitions (`service.ts`) remain separate from storage (`store.ts`) and UI (`src/components/griv/onboarding/`), so a real backend can replace the repository later without changing validation or conditional logic.
+- Email verification strictly validates single-use, expiring, rate-limited 6-digit codes and never accepts arbitrary codes; unverified accounts cannot access workspaces or create businesses.
+- Conditional data sanitization (`sanitizeDraftForPayload`) runs on both draft save and final idempotent submission (`createBusinessFromOnboarding`), ensuring Individual/Other-unregistered never persist stale registered names, deselected Bar & Lounge never creates a VIP Zone, and non-co-located activities leave `location_id` null (`assignment_required`) until explicitly assigned.
