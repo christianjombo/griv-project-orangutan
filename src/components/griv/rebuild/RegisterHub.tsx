@@ -6,6 +6,7 @@ import {
   MailCheck,
   ShieldCheck,
   UserPlus,
+  UtensilsCrossed,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAccountSession } from "@/lib/account/auth";
@@ -61,6 +62,37 @@ export function RegisterHub() {
             Create your personal Griv account, register one or more businesses under it, or accept
             a team invitation to join your assigned operations.
           </p>
+        </div>
+
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-primary/40 bg-cream px-5 py-4">
+          <div className="flex items-start gap-3">
+            <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground">
+              <UtensilsCrossed className="size-5" />
+            </span>
+            <div>
+              <p className="text-sm font-semibold">
+                Test Griv Serve immediately — no sign-up required
+              </p>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                Opens the fictional Eni Stores + Emmanuel VIP scenario with all 8 staff roles
+                (Floor, Bar, Kitchen, Cashier, Floor Mgr, Inventory, General Mgr, Finance) ready to
+                test in your browser.
+              </p>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button asChild>
+              <Link to="/serve">
+                Test Griv Serve immediately
+                <ArrowRight />
+              </Link>
+            </Button>
+            <Button variant="outline" asChild>
+              <Link to="/serve/$workspace" params={{ workspace: "floor" }}>
+                Open Floor view
+              </Link>
+            </Button>
+          </div>
         </div>
 
         {user && (

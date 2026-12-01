@@ -1,4 +1,7 @@
+import { QueryClient } from "@tanstack/react-query";
+import { createRouter } from "@tanstack/react-router";
 import { describe, expect, it } from "vitest";
+import { routeTree } from "@/routeTree.gen";
 import {
   addMenuItem,
   advanceProcurement,
@@ -30,6 +33,7 @@ import {
   recordStockCount,
   recordWaste,
   requestApproval,
+  SERVE_SIMULATOR_META,
   ServeDomainError,
   splitBill,
   submitOrder,
@@ -562,5 +566,24 @@ describe("Griv Serve — Mandatory Eni Stores VIP Guest Journey & all 10 variant
       staffId: "stf_gm",
     });
     expect(state.menu.some((m) => m.name === "Suya Skewers")).toBe(true);
+  });
+
+  it("exposes direct unauthenticated Serve simulator routes isolated under sim_eni_serve", () => {
+    expect(SERVE_SIMULATOR_META.operationId).toBe("sim_eni_serve");
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    expect(router.matchRoutes("/serve").at(-1)?.routeId).toBe("/serve/");
+    for (const slug of [
+      "floor",
+      "bar",
+      "kitchen",
+      "cashier",
+      "floor-manager",
+      "inventory",
+      "manager",
+      "finance",
+      "setup",
+    ]) {
+      expect(router.matchRoutes(`/serve/${slug}`).at(-1)?.routeId).toBe("/serve/$workspace");
+    }
   });
 });

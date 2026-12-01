@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import {
   accessibleWorkspacesForStaff,
   SERVE_ROLES,
+  WORKSPACE_TO_ROLE,
   type ServeState,
   type ServeWorkspaceSlug,
 } from "@/lib/serve";
@@ -42,6 +43,7 @@ export function ServeLayout({
   state,
   canManageBusiness,
   onSelectStaff,
+  routeMode = "operation",
   error,
   notice,
   onDismissBanner,
@@ -52,6 +54,7 @@ export function ServeLayout({
   state: ServeState;
   canManageBusiness: boolean;
   onSelectStaff: (staffId: string) => void;
+  routeMode?: "operation" | "simulator";
   error?: string | null;
   notice?: string | null;
   onDismissBanner?: () => void;
@@ -59,6 +62,11 @@ export function ServeLayout({
 }) {
   const activeStaff = state.staff.find((s) => s.id === state.activeStaffId) ?? state.staff[0];
   const allowed = new Set(accessibleWorkspacesForStaff(activeStaff, canManageBusiness));
+  const tabRole = activeWorkspace === "setup" ? null : WORKSPACE_TO_ROLE[activeWorkspace];
+  const matchingStaff =
+    tabRole && activeStaff?.role !== tabRole
+      ? state.staff.find((s) => s.role === tabRole)
+      : null;
 
   const openKitchen = state.tickets.filter(
     (t) => t.stationKind !== "bar" && t.status !== "handed_over" && t.status !== "cancelled",
@@ -84,14 +92,21 @@ export function ServeLayout({
       <div className="flex flex-wrap items-center justify-between gap-4 border-b pb-5">
         <div>
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
-            <Link
-              to="/operations/$operationId"
-              params={{ operationId }}
-              className="inline-flex items-center gap-1 hover:text-foreground"
-            >
-              <ArrowLeft className="size-3.5" />
-              {state.meta.operationName}
-            </Link>
+            {routeMode === "simulator" ? (
+              <Link to="/serve" className="inline-flex items-center gap-1 hover:text-foreground">
+                <ArrowLeft className="size-3.5" />
+                {state.meta.operationName}
+              </Link>
+            ) : (
+              <Link
+                to="/operations/$operationId"
+                params={{ operationId }}
+                className="inline-flex items-center gap-1 hover:text-foreground"
+              >
+                <ArrowLeft className="size-3.5" />
+                {state.meta.operationName}
+              </Link>
+            )}
             <span>/</span>
             <span className="font-medium text-foreground">Griv Serve</span>
             {state.scenarioTag && (
@@ -105,6 +120,16 @@ export function ServeLayout({
           </h1>
         </div>
         <div className="flex flex-wrap items-center gap-3">
+          {matchingStaff && (
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => onSelectStaff(matchingStaff.id)}
+            >
+              Act as {SERVE_ROLES[matchingStaff.role].shortLabel} ({matchingStaff.name.split(" ")[0]})
+            </Button>
+          )}
           <div className="flex items-center gap-2 rounded-lg border bg-cream/60 px-3 py-1.5 text-xs">
             <label htmlFor="serve-active-staff" className="text-muted-foreground">
               Operator
@@ -132,17 +157,13 @@ export function ServeLayout({
         {WORKSPACE_TABS.filter((t) => allowed.has(t.slug)).map((tab) => {
           const count = badgeCount(tab.slug);
           const active = tab.slug === activeWorkspace;
-          return (
-            <Link
-              key={tab.slug}
-              to="/operations/$operationId/serve/$workspace"
-              params={{ operationId, workspace: tab.slug }}
-              className={`inline-flex shrink-0 items-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium transition-colors ${
-                active
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : "border-border bg-card text-foreground hover:bg-cream"
-              }`}
-            >
+          const tabClass = `inline-flex shrink-0 items-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium transition-colors ${
+            active
+              ? "border-primary bg-primary text-primary-foreground"
+              : "border-border bg-card text-foreground hover:bg-cream"
+          }`;
+          const tabInner = (
+            <>
               <tab.icon className="size-3.5" />
               <span>{tab.label}</span>
               {count > 0 && (
@@ -156,6 +177,25 @@ export function ServeLayout({
                   {count}
                 </span>
               )}
+            </>
+          );
+          return routeMode === "simulator" ? (
+            <Link
+              key={tab.slug}
+              to="/serve/$workspace"
+              params={{ workspace: tab.slug }}
+              className={tabClass}
+            >
+              {tabInner}
+            </Link>
+          ) : (
+            <Link
+              key={tab.slug}
+              to="/operations/$operationId/serve/$workspace"
+              params={{ operationId, workspace: tab.slug }}
+              className={tabClass}
+            >
+              {tabInner}
             </Link>
           );
         })}

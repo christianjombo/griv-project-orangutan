@@ -101,6 +101,12 @@ export function Shell({ children }: { children: ReactNode }) {
                 Accept an invitation
               </Link>
             </Button>
+            <Button variant="outline" asChild>
+              <Link to="/serve">
+                Test Griv Serve without signing in
+                <ArrowRight />
+              </Link>
+            </Button>
           </div>
         </main>
       </div>

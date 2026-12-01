@@ -21,6 +21,7 @@ import {
   SERVE_ROLES,
   useServeOperation,
   type ScenarioId,
+  type ServeAutoSeed,
   type ServeContextMeta,
   type ServeRole,
 } from "@/lib/serve";
@@ -40,12 +41,20 @@ export function ServeHome({
   meta,
   ownerName,
   canManageBusiness,
+  routeMode = "operation",
+  autoSeed,
 }: {
   meta: ServeContextMeta;
   ownerName: string;
   canManageBusiness: boolean;
+  routeMode?: "operation" | "simulator";
+  autoSeed?: ServeAutoSeed;
 }) {
-  const { state, loadScenario, reset } = useServeOperation(meta, ownerName);
+  const { state, setActiveStaffId, loadScenario, reset } = useServeOperation(
+    meta,
+    ownerName,
+    autoSeed,
+  );
   const activeStaff = state.staff.find((s) => s.id === state.activeStaffId) ?? state.staff[0];
   const allowed = new Set(accessibleWorkspacesForStaff(activeStaff, canManageBusiness));
   const fin = computeFinanceSummary(state);
@@ -97,13 +106,20 @@ export function ServeHome({
           </div>
           <div className="flex flex-wrap gap-2">
             <Button asChild size="sm">
-              <Link
-                to="/operations/$operationId/serve/$workspace"
-                params={{ operationId: meta.operationId, workspace: "setup" }}
-              >
-                <Settings2 className="size-4" />
-                Open Serve Setup
-              </Link>
+              {routeMode === "simulator" ? (
+                <Link to="/serve/$workspace" params={{ workspace: "setup" }}>
+                  <Settings2 className="size-4" />
+                  Open Serve Setup
+                </Link>
+              ) : (
+                <Link
+                  to="/operations/$operationId/serve/$workspace"
+                  params={{ operationId: meta.operationId, workspace: "setup" }}
+                >
+                  <Settings2 className="size-4" />
+                  Open Serve Setup
+                </Link>
+              )}
             </Button>
             {configured && canManageBusiness && (
               <Button size="sm" variant="outline" onClick={reset}>
@@ -145,13 +161,14 @@ export function ServeHome({
           {ROLE_CARDS.filter((c) => allowed.has(SERVE_ROLES[c.role].workspace)).map(
             ({ role, icon: Icon }) => {
               const info = SERVE_ROLES[role];
-              return (
-                <Link
-                  key={role}
-                  to="/operations/$operationId/serve/$workspace"
-                  params={{ operationId: meta.operationId, workspace: info.workspace }}
-                  className="group flex flex-col justify-between rounded-xl border bg-card p-5 transition-colors hover:border-primary hover:bg-cream/40"
-                >
+              const matchingStaff = state.staff.find((s) => s.role === role);
+              const activateRole = () => {
+                if (matchingStaff) setActiveStaffId(matchingStaff.id);
+              };
+              const cardClass =
+                "group flex flex-col justify-between rounded-xl border bg-card p-5 transition-colors hover:border-primary hover:bg-cream/40";
+              const cardInner = (
+                <>
                   <div>
                     <span className="grid size-10 place-items-center rounded-lg bg-cream text-foreground group-hover:bg-primary group-hover:text-primary-foreground">
                       <Icon className="size-5" />
@@ -165,6 +182,27 @@ export function ServeHome({
                     Open workspace
                     <ArrowRight className="size-3.5" />
                   </span>
+                </>
+              );
+              return routeMode === "simulator" ? (
+                <Link
+                  key={role}
+                  to="/serve/$workspace"
+                  params={{ workspace: info.workspace }}
+                  onClick={activateRole}
+                  className={cardClass}
+                >
+                  {cardInner}
+                </Link>
+              ) : (
+                <Link
+                  key={role}
+                  to="/operations/$operationId/serve/$workspace"
+                  params={{ operationId: meta.operationId, workspace: info.workspace }}
+                  onClick={activateRole}
+                  className={cardClass}
+                >
+                  {cardInner}
                 </Link>
               );
             },

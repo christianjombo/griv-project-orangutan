@@ -62,6 +62,8 @@ import { Route as OperationsOperationIdRouteImport } from './routes/operations.$
 import { Route as PaymentLinksIndexRouteImport } from './routes/payment-links.index'
 import { Route as PaymentLinksLinkIdRouteImport } from './routes/payment-links.$linkId'
 import { Route as PaymentLinksNewRouteImport } from './routes/payment-links.new'
+import { Route as ServeIndexRouteImport } from './routes/serve.index'
+import { Route as ServeWorkspaceRouteImport } from './routes/serve.$workspace'
 import { Route as SettingsIndexRouteImport } from './routes/settings.index'
 import { Route as SettingsSlugRouteImport } from './routes/settings.$slug'
 import { Route as WorkspaceIndexRouteImport } from './routes/workspace.index'
@@ -339,6 +341,16 @@ const PaymentLinksNewRoute = PaymentLinksNewRouteImport.update({
   path: '/new',
   getParentRoute: () => PaymentLinksRoute,
 } as any)
+const ServeIndexRoute = ServeIndexRouteImport.update({
+  id: '/serve/',
+  path: '/serve/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ServeWorkspaceRoute = ServeWorkspaceRouteImport.update({
+  id: '/serve/$workspace',
+  path: '/serve/$workspace',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SettingsIndexRoute = SettingsIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -445,6 +457,7 @@ export interface FileRoutesByFullPath {
   '/operations/$operationId': typeof OperationsOperationIdRoute
   '/payment-links/$linkId': typeof PaymentLinksLinkIdRoute
   '/payment-links/new': typeof PaymentLinksNewRoute
+  '/serve/$workspace': typeof ServeWorkspaceRoute
   '/settings/$slug': typeof SettingsSlugRoute
   '/workspace/compliance': typeof WorkspaceComplianceRoute
   '/workspace/developer': typeof WorkspaceDeveloperRoute
@@ -456,6 +469,7 @@ export interface FileRoutesByFullPath {
   '/invoices/': typeof InvoicesIndexRoute
   '/merchant-groups/': typeof MerchantGroupsIndexRoute
   '/payment-links/': typeof PaymentLinksIndexRoute
+  '/serve/': typeof ServeIndexRoute
   '/settings/': typeof SettingsIndexRoute
   '/workspace/': typeof WorkspaceIndexRoute
   '/invoices/$invoiceId/edit': typeof InvoicesInvoiceIdEditRoute
@@ -505,6 +519,7 @@ export interface FileRoutesByTo {
   '/operations/$operationId': typeof OperationsOperationIdRoute
   '/payment-links/$linkId': typeof PaymentLinksLinkIdRoute
   '/payment-links/new': typeof PaymentLinksNewRoute
+  '/serve/$workspace': typeof ServeWorkspaceRoute
   '/settings/$slug': typeof SettingsSlugRoute
   '/workspace/compliance': typeof WorkspaceComplianceRoute
   '/workspace/developer': typeof WorkspaceDeveloperRoute
@@ -516,6 +531,7 @@ export interface FileRoutesByTo {
   '/invoices': typeof InvoicesIndexRoute
   '/merchant-groups': typeof MerchantGroupsIndexRoute
   '/payment-links': typeof PaymentLinksIndexRoute
+  '/serve': typeof ServeIndexRoute
   '/settings': typeof SettingsIndexRoute
   '/workspace': typeof WorkspaceIndexRoute
   '/invoices/$invoiceId/edit': typeof InvoicesInvoiceIdEditRoute
@@ -572,6 +588,7 @@ export interface FileRoutesById {
   '/operations/$operationId': typeof OperationsOperationIdRoute
   '/payment-links/$linkId': typeof PaymentLinksLinkIdRoute
   '/payment-links/new': typeof PaymentLinksNewRoute
+  '/serve/$workspace': typeof ServeWorkspaceRoute
   '/settings/$slug': typeof SettingsSlugRoute
   '/workspace/compliance': typeof WorkspaceComplianceRoute
   '/workspace/developer': typeof WorkspaceDeveloperRoute
@@ -583,6 +600,7 @@ export interface FileRoutesById {
   '/invoices/': typeof InvoicesIndexRoute
   '/merchant-groups/': typeof MerchantGroupsIndexRoute
   '/payment-links/': typeof PaymentLinksIndexRoute
+  '/serve/': typeof ServeIndexRoute
   '/settings/': typeof SettingsIndexRoute
   '/workspace/': typeof WorkspaceIndexRoute
   '/invoices/$invoiceId_/edit': typeof InvoicesInvoiceIdEditRoute
@@ -640,6 +658,7 @@ export interface FileRouteTypes {
     | '/operations/$operationId'
     | '/payment-links/$linkId'
     | '/payment-links/new'
+    | '/serve/$workspace'
     | '/settings/$slug'
     | '/workspace/compliance'
     | '/workspace/developer'
@@ -651,6 +670,7 @@ export interface FileRouteTypes {
     | '/invoices/'
     | '/merchant-groups/'
     | '/payment-links/'
+    | '/serve/'
     | '/settings/'
     | '/workspace/'
     | '/invoices/$invoiceId/edit'
@@ -700,6 +720,7 @@ export interface FileRouteTypes {
     | '/operations/$operationId'
     | '/payment-links/$linkId'
     | '/payment-links/new'
+    | '/serve/$workspace'
     | '/settings/$slug'
     | '/workspace/compliance'
     | '/workspace/developer'
@@ -711,6 +732,7 @@ export interface FileRouteTypes {
     | '/invoices'
     | '/merchant-groups'
     | '/payment-links'
+    | '/serve'
     | '/settings'
     | '/workspace'
     | '/invoices/$invoiceId/edit'
@@ -766,6 +788,7 @@ export interface FileRouteTypes {
     | '/operations/$operationId'
     | '/payment-links/$linkId'
     | '/payment-links/new'
+    | '/serve/$workspace'
     | '/settings/$slug'
     | '/workspace/compliance'
     | '/workspace/developer'
@@ -777,6 +800,7 @@ export interface FileRouteTypes {
     | '/invoices/'
     | '/merchant-groups/'
     | '/payment-links/'
+    | '/serve/'
     | '/settings/'
     | '/workspace/'
     | '/invoices/$invoiceId_/edit'
@@ -826,7 +850,9 @@ export interface RootRouteChildren {
   MerchantGroupsGroupRoute: typeof MerchantGroupsGroupRoute
   MerchantGroupsCompareRoute: typeof MerchantGroupsCompareRoute
   OperationsOperationIdRoute: typeof OperationsOperationIdRoute
+  ServeWorkspaceRoute: typeof ServeWorkspaceRoute
   MerchantGroupsIndexRoute: typeof MerchantGroupsIndexRoute
+  ServeIndexRoute: typeof ServeIndexRoute
   OperationsOperationIdServeWorkspaceRoute: typeof OperationsOperationIdServeWorkspaceRoute
 }
 
@@ -1203,6 +1229,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PaymentLinksNewRouteImport
       parentRoute: typeof PaymentLinksRoute
     }
+    '/serve/': {
+      id: '/serve/'
+      path: '/serve'
+      fullPath: '/serve/'
+      preLoaderRoute: typeof ServeIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/serve/$workspace': {
+      id: '/serve/$workspace'
+      path: '/serve/$workspace'
+      fullPath: '/serve/$workspace'
+      preLoaderRoute: typeof ServeWorkspaceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/settings/': {
       id: '/settings/'
       path: '/'
@@ -1431,7 +1471,9 @@ const rootRouteChildren: RootRouteChildren = {
   MerchantGroupsGroupRoute: MerchantGroupsGroupRoute,
   MerchantGroupsCompareRoute: MerchantGroupsCompareRoute,
   OperationsOperationIdRoute: OperationsOperationIdRoute,
+  ServeWorkspaceRoute: ServeWorkspaceRoute,
   MerchantGroupsIndexRoute: MerchantGroupsIndexRoute,
+  ServeIndexRoute: ServeIndexRoute,
   OperationsOperationIdServeWorkspaceRoute:
     OperationsOperationIdServeWorkspaceRoute,
 }

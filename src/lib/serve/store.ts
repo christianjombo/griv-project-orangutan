@@ -7,6 +7,21 @@ import {
 } from "./scenarios";
 import type { ScenarioId, ServeContextMeta, ServeState } from "./types";
 
+export const SERVE_SIMULATOR_META: ServeContextMeta = {
+  operationId: "sim_eni_serve",
+  operationName: "Eni Bar & Lounge",
+  businessId: "sim_eni_stores",
+  businessName: "Eni Stores (Fictional)",
+  locationId: "sim_loc_uyo",
+  locationName: "Uyo Flagship",
+  currency: "NGN",
+};
+
+export interface ServeAutoSeed {
+  scenario: ScenarioId;
+  withVipJourney?: boolean;
+}
+
 const cache = new Map<string, ServeState>();
 const hydratedOps = new Set<string>();
 const listeners = new Map<string, Set<() => void>>();
@@ -41,7 +56,11 @@ function getOrCreateServerSnapshot(meta: ServeContextMeta, ownerName: string): S
   return empty;
 }
 
-export function hydrateServeStore(meta: ServeContextMeta, ownerName: string) {
+export function hydrateServeStore(
+  meta: ServeContextMeta,
+  ownerName: string,
+  autoSeed?: ServeAutoSeed,
+) {
   if (typeof window === "undefined") return;
   ensureStorageListener();
   if (hydratedOps.has(meta.operationId)) return;
@@ -49,6 +68,14 @@ export function hydrateServeStore(meta: ServeContextMeta, ownerName: string) {
   const loaded = browserServeRepository.load(meta.operationId);
   if (loaded) {
     cache.set(meta.operationId, { ...loaded, meta });
+    notify(meta.operationId);
+  } else if (autoSeed) {
+    const seeded =
+      autoSeed.scenario === "eni-stores" && autoSeed.withVipJourney
+        ? buildEniStoresVipReadyState(meta)
+        : buildScenarioState(autoSeed.scenario, meta);
+    cache.set(meta.operationId, seeded);
+    browserServeRepository.save(meta.operationId, seeded);
     notify(meta.operationId);
   } else if (!cache.has(meta.operationId)) {
     cache.set(meta.operationId, createEmptyServeState(meta, ownerName));
@@ -90,11 +117,16 @@ export function resetServeOperation(meta: ServeContextMeta, ownerName: string) {
   const empty = createEmptyServeState(meta, ownerName);
   cache.set(meta.operationId, empty);
   hydratedOps.add(meta.operationId);
+  browserServeRepository.save(meta.operationId, empty);
   notify(meta.operationId);
   return empty;
 }
 
-export function useServeOperation(meta: ServeContextMeta, ownerName: string) {
+export function useServeOperation(
+  meta: ServeContextMeta,
+  ownerName: string,
+  autoSeed?: ServeAutoSeed,
+) {
   const opId = meta.operationId;
   const state = useSyncExternalStore(
     useCallback(
@@ -116,8 +148,16 @@ export function useServeOperation(meta: ServeContextMeta, ownerName: string) {
   );
 
   useEffect(() => {
-    hydrateServeStore(meta, ownerName);
-  }, [meta.operationId, meta.operationName, meta.businessName, meta.locationName, ownerName]);
+    hydrateServeStore(meta, ownerName, autoSeed);
+  }, [
+    meta.operationId,
+    meta.operationName,
+    meta.businessName,
+    meta.locationName,
+    ownerName,
+    autoSeed?.scenario,
+    autoSeed?.withVipJourney,
+  ]);
 
   const mutate = useCallback(
     (updater: (current: ServeState) => ServeState) => updateServeState(opId, updater),
