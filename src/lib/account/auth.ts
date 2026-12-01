@@ -1,4 +1,3 @@
-import { useEffect, useSyncExternalStore } from "react";
 import { useQuery, type QueryClient } from "@tanstack/react-query";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
@@ -18,7 +17,6 @@ export interface AccountSessionData {
 
 export const AUTH_SESSION_QUERY_KEY = ["griv-auth-session"] as const;
 export const POST_AUTH_REDIRECT_KEY = "griv:post-auth-redirect";
-const MODE_KEY = "griv:workspace-mode";
 
 export function sanitizeRedirect(raw: string | undefined | null, fallback = "/account/welcome"): string {
   if (!raw) return fallback;
@@ -114,60 +112,6 @@ export async function signOutAccount(
 ) {
   await queryClient.cancelQueries();
   queryClient.clear();
-  setPreferredMode("demo");
   await supabase.auth.signOut();
   await navigate({ to: "/register", replace: true });
-}
-
-type PreferredMode = "account" | "demo";
-let preferredMode: PreferredMode = "account";
-let modeHydrated = false;
-const modeListeners = new Set<() => void>();
-
-export function setPreferredMode(next: PreferredMode) {
-  preferredMode = next;
-  try {
-    sessionStorage.setItem(MODE_KEY, next);
-  } catch {
-    /* ignore */
-  }
-  modeListeners.forEach((l) => l());
-}
-
-function hydrateMode() {
-  if (modeHydrated) return;
-  modeHydrated = true;
-  try {
-    const saved = sessionStorage.getItem(MODE_KEY);
-    if (saved === "demo" || saved === "account") {
-      preferredMode = saved;
-      modeListeners.forEach((l) => l());
-    }
-  } catch {
-    /* ignore */
-  }
-}
-
-export function useWorkspaceMode(): {
-  mode: PreferredMode;
-  isAuthenticated: boolean;
-  setMode: (next: PreferredMode) => void;
-} {
-  const { data } = useAccountSession();
-  const stored = useSyncExternalStore(
-    (cb) => {
-      modeListeners.add(cb);
-      return () => modeListeners.delete(cb);
-    },
-    () => preferredMode,
-    () => "demo" as PreferredMode,
-  );
-  useEffect(hydrateMode, []);
-
-  const isAuthenticated = Boolean(data?.user);
-  return {
-    mode: isAuthenticated ? stored : "demo",
-    isAuthenticated,
-    setMode: setPreferredMode,
-  };
 }

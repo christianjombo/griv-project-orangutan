@@ -6,7 +6,6 @@ import { supabase } from "@/integrations/supabase/client";
 import {
   AUTH_SESSION_QUERY_KEY,
   consumePostAuthRedirect,
-  setPreferredMode,
 } from "@/lib/account/auth";
 import { platformHead } from "@/lib/sim/rebuild/head";
 
@@ -30,7 +29,6 @@ function AuthCallback() {
     const finish = async () => {
       if (settled) return;
       settled = true;
-      setPreferredMode("account");
       await queryClient.invalidateQueries({ queryKey: AUTH_SESSION_QUERY_KEY });
       const target = consumePostAuthRedirect("/account/welcome");
       await navigate({ to: target as never, replace: true });

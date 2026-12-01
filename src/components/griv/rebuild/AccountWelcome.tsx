@@ -5,14 +5,12 @@ import {
   ArrowRight,
   Building2,
   Check,
-  GraduationCap,
   LogOut,
   MailCheck,
   Plus,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
-  setPreferredMode,
   signOutAccount,
   useAccountSession,
 } from "@/lib/account/auth";
@@ -77,7 +75,6 @@ export function AccountWelcome() {
     setAcceptingId(invitationId);
     try {
       const result = await acceptPendingInvitation(invitationId);
-      setPreferredMode("account");
       await refresh();
       if (result.first_operation_id) {
         await navigate({
@@ -216,7 +213,6 @@ export function AccountWelcome() {
                   key={b.id}
                   type="button"
                   onClick={() => {
-                    setPreferredMode("account");
                     setActiveAccountBusinessId(b.id);
                     void navigate({ to: "/workspace" });
                   }}
@@ -235,16 +231,6 @@ export function AccountWelcome() {
             </div>
           </section>
         )}
-
-        <section className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t pt-6 text-sm text-muted-foreground">
-          <div className="flex items-center gap-2">
-            <GraduationCap className="size-4" />
-            Demo / Training stays completely separate from your Griv account.
-          </div>
-          <Button variant="ghost" size="sm" asChild>
-            <Link to="/explore">Explore fictional Demo workspace</Link>
-          </Button>
-        </section>
       </main>
     </div>
   );

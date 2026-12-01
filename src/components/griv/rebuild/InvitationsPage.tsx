@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, Check, MailCheck, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { setPreferredMode, useAccountSession } from "@/lib/account/auth";
+import { useAccountSession } from "@/lib/account/auth";
 import { acceptPendingInvitation, useAccountWorkspace } from "@/lib/account/workspace";
 
 export function InvitationsPage() {
@@ -18,7 +18,6 @@ export function InvitationsPage() {
     setBusyId(invitationId);
     try {
       const result = await acceptPendingInvitation(invitationId);
-      setPreferredMode("account");
       await refresh();
       if (result.first_operation_id) {
         await navigate({

@@ -6,6 +6,7 @@ import {
   blankBusinessDraft,
   buildIntendedOperations,
   dynamicRegistrationPlan,
+  GRIV_ENVIRONMENTS,
   registrationIdentifierLabel,
   validateBusinessDetailsStep,
   validateBusinessLocationStep,
@@ -14,15 +15,19 @@ import {
 import { sanitizeRedirect } from "@/lib/account/auth";
 
 describe("Separated registration & business creation journeys", () => {
-  it("routes authenticated owners to /businesses/new and Demo/Training visitors to /explore", () => {
-    expect(workspaceCreateBusinessAction("account")).toMatchObject({
+  it("routes production business creation strictly to /businesses/new", () => {
+    expect(workspaceCreateBusinessAction()).toMatchObject({
       to: "/businesses/new",
       label: "Create a business",
     });
-    expect(workspaceCreateBusinessAction("demo")).toMatchObject({
-      to: "/explore",
-      label: "Create fictional business",
-    });
+  });
+
+  it("keeps Griv Production, Griv Demo, and Griv Developer Sandbox as separate environments", () => {
+    expect(Object.keys(GRIV_ENVIRONMENTS)).toEqual([
+      "production",
+      "demo",
+      "developer_sandbox",
+    ]);
   });
 
   it("never repeats personal identity fields in BusinessRegistrationDraft", () => {

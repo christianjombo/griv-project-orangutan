@@ -9,7 +9,6 @@ import {
   AUTH_SESSION_QUERY_KEY,
   rememberPostAuthRedirect,
   sanitizeRedirect,
-  setPreferredMode,
   useAccountSession,
 } from "@/lib/account/auth";
 import { Field } from "./Register";
@@ -42,7 +41,6 @@ export function AuthJourney({
 
   useEffect(() => {
     if (session?.user) {
-      setPreferredMode("account");
       void navigate({ to: destination as never, replace: true });
     }
   }, [session?.user, destination, navigate]);
@@ -61,7 +59,6 @@ export function AuthJourney({
         return;
       }
       if (!("redirected" in result && result.redirected)) {
-        setPreferredMode("account");
         await queryClient.invalidateQueries({ queryKey: AUTH_SESSION_QUERY_KEY });
         await navigate({ to: destination as never, replace: true });
       }
@@ -120,7 +117,6 @@ export function AuthJourney({
           setNotice("confirm-email");
           return;
         }
-        setPreferredMode("account");
         await queryClient.invalidateQueries({ queryKey: AUTH_SESSION_QUERY_KEY });
         await navigate({ to: destination as never, replace: true });
         return;
@@ -131,7 +127,6 @@ export function AuthJourney({
         password,
       });
       if (signInErr) throw signInErr;
-      setPreferredMode("account");
       await queryClient.invalidateQueries({ queryKey: AUTH_SESSION_QUERY_KEY });
       await navigate({ to: destination as never, replace: true });
     } catch (err) {
@@ -162,7 +157,7 @@ export function AuthJourney({
       <div className="mx-auto grid max-w-6xl gap-10 px-6 py-10 md:grid-cols-[280px_1fr] md:gap-20 md:py-16">
         <aside>
           <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">
-            JOURNEY A · GRIV ACCOUNT
+            GRIV PRODUCTION · ACCOUNT
           </p>
           <h1 className="mt-4 text-3xl font-semibold">
             One personal identity.
@@ -176,18 +171,12 @@ export function AuthJourney({
           <div className="mt-8 space-y-3 border-t pt-5 text-xs text-muted-foreground">
             <p className="flex items-center gap-2 font-medium text-foreground">
               <ShieldCheck className="size-4 text-primary" />
-              Separate from Demo / Training
+              Griv Production authentication
             </p>
             <p>
-              Creating a Griv account uses real authentication. Want to explore with fictional data
-              instead?
+              Your account stays separate from business registration. After signing in, register a
+              business or accept a team invitation.
             </p>
-            <Button variant="link" asChild className="h-auto p-0 text-xs">
-              <Link to="/explore">
-                Explore Griv with fictional data
-                <ArrowRight />
-              </Link>
-            </Button>
           </div>
         </aside>
 
@@ -209,7 +198,7 @@ export function AuthJourney({
                   Go to sign in
                 </Button>
                 <Button variant="ghost" asChild>
-                  <Link to="/explore">Explore fictional Demo meanwhile</Link>
+                  <Link to="/register">Back to Griv</Link>
                 </Button>
               </div>
             </div>

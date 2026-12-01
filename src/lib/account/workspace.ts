@@ -342,3 +342,25 @@ export async function revokeAccountInvitation(invitationId: string) {
     .eq("id", invitationId);
   if (error) throw error;
 }
+
+export async function updateAccountBusinessCapabilities(
+  business: AccountBusiness,
+  operationCategories: Category[],
+  nextCapabilities: string[],
+) {
+  const plan = dynamicRegistrationPlan({
+    category: business.category,
+    legalForm: business.legal_form,
+    country: business.country,
+    intendedCategories: operationCategories,
+    requestedCapabilities: nextCapabilities,
+  });
+  const { error } = await supabase
+    .from("griv_businesses")
+    .update({
+      requested_capabilities: nextCapabilities,
+      verification_requirements: plan.verificationChecklist,
+    })
+    .eq("id", business.id);
+  if (error) throw error;
+}

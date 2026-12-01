@@ -3,13 +3,12 @@ import {
   ArrowLeft,
   ArrowRight,
   Building2,
-  GraduationCap,
   MailCheck,
   ShieldCheck,
   UserPlus,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { setPreferredMode, useAccountSession } from "@/lib/account/auth";
+import { useAccountSession } from "@/lib/account/auth";
 import { useAccountWorkspace } from "@/lib/account/workspace";
 
 export function RegisterHub() {
@@ -30,7 +29,7 @@ export function RegisterHub() {
               asChild
               className="text-blackwood-foreground hover:bg-blackwood-foreground/10 hover:text-blackwood-foreground"
             >
-              <Link to="/workspace" onClick={() => setPreferredMode("account")}>
+              <Link to="/workspace">
                 <ArrowLeft />
                 My workspace
               </Link>
@@ -53,14 +52,14 @@ export function RegisterHub() {
       <main className="mx-auto max-w-6xl px-6 py-12 md:py-16">
         <div className="max-w-2xl">
           <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">
-            GET STARTED WITH GRIV
+            GRIV PRODUCTION
           </p>
           <h1 className="mt-3 text-4xl font-semibold tracking-tight md:text-5xl">
-            Choose how you want to start.
+            Your business, working together.
           </h1>
           <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-            Your personal Griv account, your registered businesses, and Demo/Training exploration are
-            separate journeys. One Griv account can register or work across multiple businesses.
+            Create your personal Griv account, register one or more businesses under it, or accept
+            a team invitation to join your assigned operations.
           </p>
         </div>
 
@@ -101,7 +100,7 @@ export function RegisterHub() {
               <UserPlus className="size-5" />
             </span>
             <p className="mt-5 text-xs font-medium uppercase tracking-wider text-muted-foreground">
-              Journey A · Personal identity
+              Personal identity
             </p>
             <h2 className="mt-1 text-xl font-semibold">
               {user ? "Your Griv Account" : "Create a Griv Account"}
@@ -142,7 +141,7 @@ export function RegisterHub() {
               <Building2 className="size-5" />
             </span>
             <p className="mt-5 text-xs font-medium uppercase tracking-wider text-muted-foreground">
-              Journey B · Authenticated owners
+              Authenticated owners
             </p>
             <h2 className="mt-1 text-xl font-semibold">Register a Business</h2>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
@@ -160,51 +159,35 @@ export function RegisterHub() {
             </div>
           </article>
 
-          <article className="flex flex-col rounded-lg border border-border bg-muted/30 p-6">
+          <article className="flex flex-col rounded-lg border border-border bg-card p-6">
             <span className="grid size-11 place-items-center rounded-lg bg-highlight/70 text-highlight-foreground">
-              <GraduationCap className="size-5" />
+              <MailCheck className="size-5" />
             </span>
             <p className="mt-5 text-xs font-medium uppercase tracking-wider text-muted-foreground">
-              Journey C · Demo / Training
+              Team access
             </p>
-            <h2 className="mt-1 text-xl font-semibold">Explore Griv</h2>
+            <h2 className="mt-1 text-xl font-semibold">Accept a Team Invitation</h2>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-              Try Griv using fictional businesses and isolated browser-only training data. No real
-              account, credentials, verified entity, or financial service is created.
+              Invited to join an existing business as an employee, manager, or developer? Sign in
+              with your Griv account and open your assigned operations directly—no business
+              registration required.
             </p>
-            <div className="mt-auto space-y-2 pt-6">
+            <div className="mt-auto pt-6">
               <Button variant="outline" className="w-full" asChild>
-                <Link to="/explore">
-                  Try fictional business setup
+                <Link to="/invitations">
+                  Accept an invitation
                   <ArrowRight />
-                </Link>
-              </Button>
-              <Button variant="ghost" className="w-full" asChild>
-                <Link to="/workspace" onClick={() => setPreferredMode("demo")}>
-                  Open preloaded Demo workspace
                 </Link>
               </Button>
             </div>
           </article>
         </div>
 
-        <section className="mt-10 flex flex-wrap items-center justify-between gap-4 border-y border-border py-5">
-          <div className="flex items-start gap-3">
-            <MailCheck className="mt-0.5 size-5 shrink-0 text-primary" />
-            <div>
-              <h2 className="text-sm font-semibold">Invited to join an existing business?</h2>
-              <p className="mt-1 text-xs text-muted-foreground">
-                Invited employees sign in with their Griv account and accept their invitation
-                directly—no business registration required.
-              </p>
-            </div>
-          </div>
-          <Button variant="outline" asChild>
-            <Link to="/invitations">
-              Accept an invitation
-              <ArrowRight />
-            </Link>
-          </Button>
+        <section className="mt-10 border-y border-border py-5 text-xs leading-relaxed text-muted-foreground">
+          <strong className="text-foreground">Separate environments:</strong> This application is{" "}
+          <strong className="text-foreground">Griv Production</strong>. Temporary product demos
+          and the Developer Sandbox are separate environments and are not merged into production
+          registration.
         </section>
       </main>
     </div>

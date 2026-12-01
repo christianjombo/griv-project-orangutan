@@ -5,8 +5,8 @@ import { platformHead } from "@/lib/sim/rebuild/head";
 export const Route = createFileRoute("/explore")({
   head: () =>
     platformHead(
-      "Explore Griv (Demo / Training)",
-      "Try Griv with an isolated fictional training profile and fictional business setup. No real account or production service is created.",
+      "Griv Demo environment",
+      "Griv Demo runs separately from Griv Production. Sign in or create a Griv account to register a business.",
     ),
   component: Register,
 });

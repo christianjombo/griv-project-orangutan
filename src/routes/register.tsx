@@ -5,7 +5,7 @@ export const Route = createFileRoute("/register")({
   head: () =>
     platformHead(
       "Get started with Griv",
-      "Choose between creating a Griv account, registering a business under your account, or exploring Griv with fictional Demo data.",
+      "Create a Griv account, register a business under your account, or accept a team invitation.",
     ),
   component: RegisterHub,
 });

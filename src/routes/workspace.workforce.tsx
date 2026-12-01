@@ -5,7 +5,7 @@ export const Route = createFileRoute("/workspace/workforce")({
   head: () =>
     platformHead(
       "People & access",
-      "Manage fictional staff invitations and operation-scoped training assignments.",
+      "Manage team memberships and operation-scoped invitations for your Griv business.",
     ),
   component: Workforce,
 });

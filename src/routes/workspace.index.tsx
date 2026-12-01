@@ -5,7 +5,7 @@ export const Route = createFileRoute("/workspace/")({
   head: () =>
     platformHead(
       "Business overview",
-      "Manage your Griv operations, setup progress and business essentials in an isolated training workspace.",
+      "Manage your registered Griv business operations, setup progress, and verification requirements.",
     ),
   component: Overview,
 });

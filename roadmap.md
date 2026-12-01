@@ -50,6 +50,8 @@
 - [x] Compliance contexts and separate simulated business review requests.
 - [x] API applications, scope-specific justification/review/revocation, restricted Pharmacy requests and separate Live eligibility; configured-only webhooks.
 - [x] Separated Account creation (`/auth`), authenticated Business Registration (`/businesses/new` with dynamic category/legal-form/jurisdiction/intended-operations/capabilities/verification rules), Invited Employee acceptance (`/invitations`), and isolated Demo/Training exploration (`/explore`), backed by Lovable Cloud Auth + RLS tables (`profiles` with phone & job title, `griv_businesses`, `griv_locations`, `griv_operations`, `griv_memberships`, `griv_invitations`).
+- [x] Production-only app boundary: removed in-app Training/Demo mode and fictional registration flow from the production shell and workspace routes; separated Griv Production, deferred Griv Demo, and Developer Sandbox boundaries.
+- [ ] Separate Griv Demo environment (temporary 48-hour isolated workspaces with preconfigured scenarios and cleanup) — intentionally deferred per user direction; treat current app build strictly as Griv Production.
 - [ ] Automated invitation email delivery — invitations persist and accept via `/invitations`, while transactional email sending awaits email domain setup.
 - [ ] Authoritative jurisdiction requirements, evidence uploads and regulatory review — blocked on verified requirements and review service.
 - [ ] Working API credentials, real webhooks, usage logs and Live financial processing — blocked on secure issuing/execution services.

@@ -5,14 +5,13 @@ import {
   ArrowRight,
   Building2,
   Check,
-  GraduationCap,
   Plus,
   ShieldCheck,
   Trash2,
   UserCheck,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { setPreferredMode, useAccountSession } from "@/lib/account/auth";
+import { useAccountSession } from "@/lib/account/auth";
 import { submitBusinessRegistration, useAccountWorkspace } from "@/lib/account/workspace";
 import { templates, type Category } from "@/lib/sim/rebuild/model";
 import {
@@ -102,7 +101,7 @@ export function BusinessRegistration() {
         </header>
         <main className="mx-auto max-w-xl px-6 py-16">
           <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">
-            JOURNEY B · BUSINESS REGISTRATION
+            GRIV PRODUCTION · BUSINESS REGISTRATION
           </p>
           <h1 className="mt-3 text-3xl font-semibold">Sign in to your Griv account first</h1>
           <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
@@ -119,22 +118,6 @@ export function BusinessRegistration() {
             <Button variant="outline" asChild>
               <Link to="/auth" search={{ mode: "signin", redirect: "/businesses/new" }}>
                 Sign in
-              </Link>
-            </Button>
-          </div>
-          <div className="mt-10 border-t pt-6 text-sm text-muted-foreground">
-            <p className="flex items-center gap-2 font-medium text-foreground">
-              <GraduationCap className="size-4" />
-              Just exploring without an account?
-            </p>
-            <p className="mt-1 text-xs">
-              Use Demo / Training to test fictional business setup in your browser without creating
-              an account.
-            </p>
-            <Button variant="link" asChild className="mt-2 h-auto p-0 text-xs">
-              <Link to="/explore">
-                Open fictional Demo setup
-                <ArrowRight />
               </Link>
             </Button>
           </div>
@@ -199,7 +182,6 @@ export function BusinessRegistration() {
         /* ignore */
       }
       setDraft(blankBusinessDraft());
-      setPreferredMode("account");
       await refresh();
       await navigate({
         to: "/operations/$operationId",

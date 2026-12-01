@@ -237,21 +237,32 @@ export function buildIntendedOperations(draft: BusinessRegistrationDraft): Inten
   ];
 }
 
-export function workspaceCreateBusinessAction(mode: "account" | "demo"): {
-  to: "/businesses/new" | "/explore";
+export const GRIV_ENVIRONMENTS = {
+  production: {
+    id: "production",
+    label: "Griv Production",
+    summary: "Authenticated accounts, registered businesses, operations, and team access.",
+  },
+  demo: {
+    id: "demo",
+    label: "Griv Demo",
+    summary: "Separate temporary 48-hour evaluation environment (hosted separately, not inside Production).",
+  },
+  developer_sandbox: {
+    id: "developer_sandbox",
+    label: "Griv Developer Sandbox",
+    summary: "Independent API & webhook integration environment with separate capability authorization.",
+  },
+} as const;
+
+export function workspaceCreateBusinessAction(): {
+  to: "/businesses/new";
   label: string;
   description: string;
 } {
-  if (mode === "account") {
-    return {
-      to: "/businesses/new",
-      label: "Create a business",
-      description: "Register a new business under your Griv account without repeating personal sign-up.",
-    };
-  }
   return {
-    to: "/explore",
-    label: "Create fictional business",
-    description: "Try the isolated Demo/Training business setup with fictional data.",
+    to: "/businesses/new",
+    label: "Create a business",
+    description: "Register a new business under your Griv account without repeating personal sign-up.",
   };
 }

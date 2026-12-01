@@ -5,7 +5,7 @@ export const Route = createFileRoute("/workspace/features")({
   head: () =>
     platformHead(
       "Business features",
-      "Discover shared capabilities and track simulated feature activation requests.",
+      "Request shared capabilities and review eligibility requirements for your Griv business.",
     ),
   component: Features,
 });

@@ -6,7 +6,7 @@ export const Route = createFileRoute("/operations/$operationId")({
   head: ({ params }) =>
     platformHead(
       `Operation ${params.operationId}`,
-      "Configure operation-specific setup and view its authorized Griv training workspace.",
+      "Configure operation-specific setup and operating context in your Griv workspace.",
     ),
   component: OperationPage,
 });
