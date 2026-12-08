@@ -3,6 +3,7 @@ import { Shell } from "@/components/griv/rebuild/Shell";
 import { OperationWorkspace } from "@/components/griv/rebuild/Operation";
 import { platformHead } from "@/lib/sim/rebuild/head";
 export const Route = createFileRoute("/operations/$operationId")({
+  validateSearch: (search: Record<string, unknown>): { section?: "overview" | "setup" | "operations" | "team" | "reports" } => ({ section: ["overview", "setup", "operations", "team", "reports"].includes(String(search["section"])) ? search["section"] as "overview" | "setup" | "operations" | "team" | "reports" : "overview" }),
   head: ({ params }) =>
     platformHead(
       `Operation ${params.operationId}`,
@@ -12,9 +13,10 @@ export const Route = createFileRoute("/operations/$operationId")({
 });
 function OperationPage() {
   const { operationId } = Route.useParams();
+  const { section } = Route.useSearch();
   return (
     <Shell>
-      <OperationWorkspace operationId={operationId} />
+      <OperationWorkspace operationId={operationId} section={section ?? "overview"} />
     </Shell>
   );
 }

@@ -215,7 +215,7 @@ export function canRetailPerform(
     return { allowed: false, reason: `${actor.name} is not assigned to this retail operation.` };
   }
   const def = RETAIL_ROLES[actor.role];
-  if (!def.actions.includes(action)) {
+  if (!def.actions.includes(action) && !actor.accountOwner) {
     return {
       allowed: false,
       reason: `${def.label} (${actor.name}) does not have permission for "${action}".`,
@@ -275,7 +275,8 @@ export function accessibleRetailWorkspaces(
     "finance",
     "setup",
   ];
-  if (canManageBusiness || !actor) return all;
+  if (canManageBusiness || actor?.accountOwner) return all;
+  if (!actor) return [];
   if (actor.role === "store_manager") return all;
   const def = RETAIL_ROLES[actor.role];
   return [def.defaultWorkspace];

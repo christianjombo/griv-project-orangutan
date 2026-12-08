@@ -106,7 +106,7 @@ export function createEmptyRetailState(
     version: 1,
     meta,
     scenarioTag: null,
-    activeStaffId: "rstf_mgr",
+    activeStaffId: meta.merchant ? "" : "rstf_mgr",
     policy: {
       maxCashierDiscountPct: 5,
       maxSupervisorDiscountPct: 15,
@@ -124,11 +124,11 @@ export function createEmptyRetailState(
       weighingScale: "not_connected",
       paymentTerminal: "simulated",
     },
-    staff,
-    registers,
+    staff: meta.merchant ? [] : staff,
+    registers: meta.merchant ? [] : registers,
     shifts: [],
     paidOuts: [],
-    suppliers: [
+    suppliers: meta.merchant ? [] : [
       {
         id: "sup_default",
         name: "Akwa Wholesale Distributors",
@@ -154,7 +154,7 @@ export function createEmptyRetailState(
     approvals: [],
     financeAdjustments: [],
     periodCloses: [],
-    inventory: inv,
+    inventory: meta.merchant ? { ...inv, locations: [] } : inv,
     audit: [],
   };
 }

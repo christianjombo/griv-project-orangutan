@@ -32,11 +32,14 @@ import {
   useAccountSession,
 } from "@/lib/account/auth";
 import { useAccountWorkspace } from "@/lib/account/workspace";
+import { useOperationSummaries } from "@/lib/operations/summary";
+import { OPERATION_SECTIONS } from "./operation/Navigation";
 
 export function Shell({ children }: { children: ReactNode }) {
   const { data: session, isLoading: sessionLoading } = useAccountSession();
   const account = useAccountWorkspace();
   const queryClient = useQueryClient();
+  const summaries = useOperationSummaries(account.visibleOperations);
   const navigate = useNavigate();
   const location = useLocation();
   const [mobile, setMobile] = useState(false);
@@ -144,7 +147,7 @@ export function Shell({ children }: { children: ReactNode }) {
           { to: "/workspace/compliance", label: "Compliance", icon: ShieldCheck },
         ]
       : []),
-    ...(hasBusiness && (manage || activeRole === "developer")
+    ...(hasBusiness && (activeRole === "developer" || (manage && account.activeBusiness?.requested_capabilities.includes("API Access")))
       ? [{ to: "/workspace/developer", label: "Developer platform", icon: Code2 }]
       : []),
   ] as const;
@@ -164,7 +167,7 @@ export function Shell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen bg-card text-foreground">
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-60 flex-col bg-blackwood text-blackwood-foreground transition-transform lg:translate-x-0 ${mobile ? "translate-x-0" : "-translate-x-full"}`}
+        className={`fixed inset-y-0 left-0 z-40 flex w-60 flex-col overflow-y-auto bg-blackwood text-blackwood-foreground transition-transform lg:translate-x-0 ${mobile ? "translate-x-0" : "-translate-x-full"}`}
       >
         <div className="flex h-20 items-center justify-between px-7">
           <Link to="/">
@@ -226,19 +229,21 @@ export function Shell({ children }: { children: ReactNode }) {
         <div className="px-7 text-xs text-blackwood-foreground/45">OPERATIONS</div>
         <nav className="mt-3 space-y-1 px-4">
           {operations.map((op) => (
-            <Link
+            <div key={op.id}><Link
               key={op.id}
               to="/operations/$operationId"
               params={{ operationId: op.id }}
               onClick={() => setMobile(false)}
-              className={`flex items-center justify-between rounded-md px-3 py-2.5 text-sm hover:bg-blackwood-foreground/10 ${location.pathname === `/operations/${op.id}` ? "bg-blackwood-foreground/10" : ""}`}
+              className={`flex items-center justify-between rounded-md px-3 py-2.5 text-sm hover:bg-blackwood-foreground/10 ${location.pathname.startsWith(`/operations/${op.id}`) ? "bg-blackwood-foreground/10" : ""}`}
             >
               <span className="flex items-center gap-3">
-                <span className="size-1.5 rounded-full bg-success" />
+                <span title={summaries.find(s=>s.op.id===op.id)?.status ?? "Not configured"} className={`size-1.5 shrink-0 rounded-full ${summaries.find(s=>s.op.id===op.id)?.ready ? "bg-success" : "bg-blackwood-foreground/35"}`} />
                 {op.name}
               </span>
               <ArrowUpRight className="size-3 text-blackwood-foreground/40" />
             </Link>
+            {location.pathname.startsWith(`/operations/${op.id}`) && <div className="ml-7 border-l border-blackwood-foreground/20 pl-2">{OPERATION_SECTIONS.map(section => <Link key={section} to="/operations/$operationId" params={{operationId:op.id}} search={{section}} onClick={()=>setMobile(false)} className="block px-3 py-2 text-xs capitalize text-blackwood-foreground/65 hover:text-blackwood-foreground">{section}</Link>)}</div>}
+            </div>
           ))}
         </nav>
         <div className="mt-auto px-5 pb-5">

@@ -51,7 +51,7 @@ export function createEmptyServeState(meta: ServeContextMeta, ownerName = "Opera
     version: 1,
     meta,
     scenarioTag: null,
-    activeStaffId: "stf_gm",
+    activeStaffId: meta.merchant ? "" : "stf_gm",
     policy: {
       maxManagerDiscountPct: 15,
       maxGmDiscountPct: 50,
@@ -62,8 +62,8 @@ export function createEmptyServeState(meta: ServeContextMeta, ownerName = "Opera
     zones: [],
     tables: [],
     stations: [],
-    registers: [{ id: "reg_main", name: "Main Register 01", stationId: null, activeShiftId: null }],
-    staff: defaultStaff,
+    registers: meta.merchant ? [] : [{ id: "reg_main", name: "Main Register 01", stationId: null, activeShiftId: null }],
+    staff: meta.merchant ? [] : defaultStaff,
     menu: [],
     sessions: [],
     tabs: [],
@@ -75,7 +75,7 @@ export function createEmptyServeState(meta: ServeContextMeta, ownerName = "Opera
     payments: [],
     refunds: [],
     shifts: [],
-    stockLocations: [
+    stockLocations: meta.merchant ? [] : [
       {
         id: "sloc_main",
         name: "Main Store",

@@ -70,9 +70,11 @@ export interface RetailContextMeta {
   locationId: string;
   locationName: string;
   currency: Currency;
+  merchant?: boolean;
 }
 
 export interface RetailStaffMember {
+  accountOwner?: boolean;
   id: string;
   name: string;
   role: RetailRole;
@@ -151,6 +153,8 @@ export interface PriceChangeProposal {
 }
 
 export interface RetailRegister {
+  paymentMethods?: RetailPaymentMethod[];
+  cashHandling?: string;
   id: string;
   name: string;
   locationId: string;

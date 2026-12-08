@@ -161,6 +161,8 @@ export interface LocalZone {
 }
 
 export interface LocalBusiness {
+  verification_note?: string;
+  api_requests?: { id: string; scopes: string[]; purpose: string; status: "Request pending" }[];
   id: string;
   owner_user_id: string;
   name: string;
@@ -219,6 +221,7 @@ export interface LocalOperation {
 }
 
 export interface LocalMembership {
+  workflow_roles?: Record<string, string>;
   id: string;
   business_id: string;
   user_id: string;
@@ -231,6 +234,9 @@ export interface LocalMembership {
 }
 
 export interface LocalInvitation {
+  workflow_roles?: Record<string, string>;
+  note?: string;
+  expires_at?: string;
   id: string;
   business_id: string;
   invited_by_user_id: string;
@@ -238,7 +244,7 @@ export interface LocalInvitation {
   invitee_email: string;
   role: "manager" | "employee" | "developer";
   operation_ids: string[];
-  status: "Invited" | "Accepted" | "Revoked";
+  status: "Draft" | "Invited" | "Accepted" | "Declined" | "Expired" | "Revoked";
   accepted_by_user_id: string | null;
   accepted_at: string | null;
   created_at: string;

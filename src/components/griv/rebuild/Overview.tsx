@@ -25,6 +25,8 @@ import { useAccountSession } from "@/lib/account/auth";
 import { acceptPendingInvitation, useAccountWorkspace } from "@/lib/account/workspace";
 import { PRODUCT_LABELS } from "@/lib/hierarchy/model";
 import { PageTitle } from "./Shell";
+import { useOperationSummaries } from "@/lib/operations/summary";
+import { formatMoney } from "@/lib/money";
 export const categoryIcons = {
   restaurant: UtensilsCrossed,
   supermarket: ShoppingBasket,
@@ -45,6 +47,7 @@ export function Overview() {
   const navigate = useNavigate();
   const [acceptingId, setAcceptingId] = useState<string | null>(null);
   const createAction = workspaceCreateBusinessAction();
+  const summaries = useOperationSummaries(account.visibleOperations);
 
   if (account.isLoading) {
     return <p className="py-12 text-sm text-muted-foreground">Loading your workspace…</p>;
@@ -154,187 +157,15 @@ export function Overview() {
   }
 
   const biz = account.activeBusiness;
-  const ops = account.visibleOperations;
-  const readyCount = ops.filter((op) =>
-    templates[op.category].tasks.every((t) => Boolean(op.setup[t]?.trim())),
-  ).length;
-  const locCount = account.locations.filter((l) => l.business_id === biz.id).length;
-  const memberCount = account.memberships.filter((m) => m.business_id === biz.id).length;
-
-  return (
-    <>
-      <PageTitle
-        eyebrow="BUSINESS OVERVIEW"
-        title={`Good to see you, ${session?.profile?.display_name.split(" ")[0] || "there"}.`}
-        description={`${account.canManageBusiness ? "Managing" : "Working in"} ${biz.name} under your Griv account (${session?.user?.email}).`}
-        action={
-          account.canManageBusiness ? (
-            <Button asChild>
-              <Link to={createAction.to}>
-                <Plus />
-                {createAction.label}
-              </Link>
-            </Button>
-          ) : undefined
-        }
-      />
-      <section className="mb-9 grid gap-6 border-y border-border py-7 md:grid-cols-[1fr_auto]">
-        <div>
-          <div className="mb-4 flex flex-wrap items-center gap-2 text-sm">
-            <span className="grid size-8 place-items-center rounded-md bg-success text-success-foreground">
-              <Building2 className="size-4" />
-            </span>
-            <span className="font-semibold">{biz.name}</span>
-            <span className="text-muted-foreground">·</span>
-            <MapPin className="size-3 text-muted-foreground" />
-            <span className="text-muted-foreground">
-              {biz.city}, {biz.country}
-            </span>
-            <span className="rounded-md bg-muted px-2 py-0.5 text-xs text-muted-foreground">
-              {biz.verification_status}
-            </span>
-          </div>
-          <h2 className="max-w-xl text-2xl font-medium">
-            One business. Every operation.
-            <br />
-            <span className="text-muted-foreground">All working together.</span>
-          </h2>
-          <p className="mt-3 text-sm text-muted-foreground">
-            {biz.legal_form} · {templates[biz.category]?.label || biz.category}
-            {biz.requested_capabilities.length > 0
-              ? ` · Requested capabilities: ${biz.requested_capabilities.join(", ")}`
-              : ""}
-          </p>
-        </div>
-        <div className="flex items-center gap-8 self-center md:border-l md:pl-10">
-          <div>
-            <div className="text-4xl font-semibold">{ops.length.toString().padStart(2, "0")}</div>
-            <div className="mt-2 text-xs text-muted-foreground">Operations</div>
-          </div>
-          <div>
-            <div className="text-4xl font-semibold">{locCount.toString().padStart(2, "0")}</div>
-            <div className="mt-2 text-xs text-muted-foreground">Locations</div>
-          </div>
-          <div>
-            <div className="text-4xl font-semibold text-primary">
-              {readyCount}/{ops.length}
-            </div>
-            <div className="mt-2 text-xs text-muted-foreground">Setup complete</div>
-          </div>
-        </div>
-      </section>
-      <section>
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 className="text-xl font-semibold">Your operations</h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {account.canManageBusiness
-                ? "Operations registered for this business."
-                : "Operations assigned to your role."}
-            </p>
-          </div>
-          {account.canManageBusiness && (
-            <Button variant="outline" asChild>
-              <Link to="/workspace/structure">
-                <Plus />
-                Add operation
-              </Link>
-            </Button>
-          )}
-        </div>
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {ops.map((op, i) => {
-            const Icon = categoryIcons[op.category];
-            const tasks = templates[op.category].tasks;
-            const done = tasks.filter((t) => op.setup[t]?.trim()).length;
-            return (
-              <Link
-                key={op.id}
-                to="/operations/$operationId"
-                params={{ operationId: op.id }}
-                className="group flex min-h-60 flex-col rounded-lg border border-border bg-card p-5 transition-colors hover:border-primary"
-              >
-                <div className="mb-6 flex items-start justify-between">
-                  <span
-                    className={`grid size-12 place-items-center rounded-lg ${i % 3 === 0 ? "bg-success/50 text-success-foreground" : i % 3 === 1 ? "bg-cream text-primary" : "bg-highlight/60 text-highlight-foreground"}`}
-                  >
-                    <Icon className="size-6" />
-                  </span>
-                  <ArrowUpRight className="size-4 text-muted-foreground group-hover:text-primary" />
-                </div>
-                <h3 className="text-lg font-semibold">{op.name}</h3>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  {PRODUCT_LABELS[templates[op.category].product]} ·{" "}
-                  {op.location_id
-                    ? account.locations.find((l) => l.id === op.location_id)?.name
-                    : "Location assignment required"}
-                </p>
-                <div className="mt-auto pt-6">
-                  <div className="mb-2 flex justify-between text-xs">
-                    <span className={done === tasks.length ? "text-credit" : "text-muted-foreground"}>
-                      {done === tasks.length ? "Setup complete" : "Setup in progress"}
-                    </span>
-                    <span>
-                      {done}/{tasks.length}
-                    </span>
-                  </div>
-                  <div className="flex gap-1">
-                    {tasks.map((t, j) => (
-                      <span
-                        key={t}
-                        className={`h-1 flex-1 rounded-full ${j < done ? "bg-primary" : "bg-muted"}`}
-                      />
-                    ))}
-                  </div>
-                </div>
-              </Link>
-            );
-          })}
-        </div>
-      </section>
-      {account.canManageBusiness && (
-        <section className="mt-9 grid gap-6 border-t pt-7 md:grid-cols-2">
-          <div>
-            <h2 className="text-lg font-semibold">Verification requirements</h2>
-            <p className="mt-1 text-xs text-muted-foreground">
-              Status: {biz.verification_status}. Completing business registration does not verify
-              your legal entity or activate live financial services.
-            </p>
-            <ul className="mt-3 list-disc space-y-1.5 pl-5 text-xs text-muted-foreground">
-              {biz.verification_requirements.map((req) => (
-                <li key={req}>{req}</li>
-              ))}
-            </ul>
-            <Button variant="outline" size="sm" className="mt-4" asChild>
-              <Link to="/workspace/compliance">
-                View compliance details
-                <ArrowUpRight />
-              </Link>
-            </Button>
-          </div>
-          <div>
-            <h2 className="text-lg font-semibold">Team & capabilities</h2>
-            <p className="mt-1 text-xs text-muted-foreground">
-              {memberCount} active {memberCount === 1 ? "member" : "members"} in {biz.name}. Invite
-              employees with operation-scoped access or review requested business features.
-            </p>
-            <div className="mt-4 flex flex-wrap gap-2">
-              <Button variant="outline" size="sm" asChild>
-                <Link to="/workspace/workforce">
-                  People & invitations
-                  <ArrowUpRight />
-                </Link>
-              </Button>
-              <Button variant="outline" size="sm" asChild>
-                <Link to="/workspace/features">
-                  Business features
-                  <ArrowUpRight />
-                </Link>
-              </Button>
-            </div>
-          </div>
-        </section>
-      )}
-    </>
-  );
+  const readyCount = summaries.filter(s => s.ready).length;
+  const memberCount = account.memberships.filter(m => m.business_id === biz.id && m.status === "Active").length;
+  const active = summaries.some(s => s.activityCount > 0);
+  const recordedSales = summaries.reduce((n,s) => n + (s.retail?.sales.filter(sale => sale.status === 'completed').reduce((t,sale) => t+sale.totalDue,0) ?? 0),0);
+  return <>
+    <PageTitle eyebrow={`${biz.name} · ${biz.city}`} title={account.canManageBusiness ? active ? `${biz.name}, at work.` : readyCount ? `Keep ${biz.name} moving.` : `Let's get ${biz.name} ready.` : `Your work at ${biz.name}`} description={active ? 'Recorded activity and outstanding actions across your operations.' : 'Your business has been created. Set up your operations at your own pace.'} action={account.canManageBusiness ? <Button variant="outline" asChild><Link to={createAction.to}><Plus />{createAction.label}</Link></Button> : undefined} />
+    {active && <section className="mb-8 grid gap-6 border-y py-6 sm:grid-cols-3"><div><p className="text-sm text-muted-foreground">Recorded retail sales</p><p className="mt-2 font-mono text-2xl">{formatMoney(recordedSales,'NGN')}</p></div><div><p className="text-sm text-muted-foreground">Orders & sales recorded</p><p className="mt-2 text-2xl font-semibold">{summaries.reduce((n,s) => n+s.activityCount,0)}</p></div><div><p className="text-sm text-muted-foreground">Pending approvals</p><p className="mt-2 text-2xl font-semibold">{summaries.reduce((n,s) => n+(s.retail?.approvals ?? s.serve?.approvals ?? []).filter(a => a.status === 'pending').length,0)}</p></div></section>}
+    <section className="mb-8 border-y py-6"><div className="flex flex-wrap justify-between gap-3"><h2 className="text-lg font-semibold">Business setup progress</h2><p className="text-sm font-semibold">{readyCount} of {summaries.length} operations ready</p></div><progress aria-label="Business setup progress" className="mt-4 h-2 w-full accent-primary" value={readyCount} max={summaries.length || 1} /><p className="mt-3 text-sm text-muted-foreground">Start with an operation. You can invite employees and complete verification as you go.</p></section>
+    <section><div className="mb-5 flex items-center justify-between gap-3"><h2 className="text-xl font-semibold">Your operations</h2>{account.canManageBusiness && <Button size="sm" variant="ghost" asChild><Link to="/workspace/structure"><Plus />Add operation</Link></Button>}</div><div className="grid gap-5 sm:grid-cols-2">{summaries.map(({op,tasks,done,total,ready,status,next}) => { const Icon=categoryIcons[op.category]; return <article key={op.id} className="flex flex-col rounded-lg border bg-card p-5"><div className="flex items-start justify-between gap-3"><span className="grid size-11 place-items-center rounded-md bg-success/40 text-success-foreground"><Icon className="size-5" /></span><span className={`text-xs ${ready ? 'text-credit' : 'text-muted-foreground'}`}>{status}</span></div><h3 className="mt-4 text-xl font-semibold">{op.name}</h3><p className="mt-1 text-xs text-muted-foreground">{PRODUCT_LABELS[templates[op.category].product]} · {account.locations.find(l=>l.id===op.location_id)?.name ?? 'Location required'}</p><ul className="my-5 space-y-2">{tasks.map(t=><li key={t.id} className="flex items-center gap-2 text-sm"><span className={`size-1.5 shrink-0 rounded-full ${t.complete ? 'bg-credit' : 'bg-muted-foreground/40'}`} />{t.label}{t.complete && <Check className="ml-auto size-3.5 text-credit" />}</li>)}</ul><div className="mt-auto"><div className="flex justify-between text-xs text-muted-foreground"><span>{ready ? 'Essential setup complete' : `Next: ${next?.label ?? 'Assign location'}`}</span><span>{done}/{total}</span></div><progress aria-label={`${op.name} setup progress`} className="my-3 h-1 w-full accent-primary" value={done} max={total || 1}/><Button className="w-full justify-between" variant={ready ? 'outline' : 'default'} asChild><Link to="/operations/$operationId" params={{operationId:op.id}} search={{section:ready ? 'operations':'setup'}}>{ready ? `Open ${op.name}` : done ? 'Continue setup' : `Configure ${op.name.toLowerCase()}`}<ArrowRight /></Link></Button></div></article> })}</div></section>
+    {account.canManageBusiness && <section className="mt-9 grid gap-7 border-t pt-7 md:grid-cols-3"><div><Users className="mb-3 size-5 text-primary"/><h2 className="text-lg font-semibold">Build your team</h2><p className="mt-2 text-sm text-muted-foreground">{memberCount === 1 ? "You're currently the only person in this Business. Invite your first employee when you're ready." : 'Assign responsibilities across your operations.'}</p><p className="mt-3 text-xs font-medium">{memberCount} active {memberCount === 1 ? 'member':'members'}</p><Button className="mt-3" size="sm" variant="outline" asChild><Link to="/workspace/workforce">Invite employee<ArrowRight/></Link></Button></div><div><ShieldCheck className="mb-3 size-5 text-primary"/><h2 className="text-lg font-semibold">Complete business verification</h2><p className="mt-2 text-sm text-muted-foreground">Review information for your activities and requested financial services.</p><p className="mt-3 text-xs font-medium">{biz.verification_status}</p><Button className="mt-3" size="sm" variant="outline" asChild><Link to="/workspace/compliance">Review requirements<ArrowRight/></Link></Button></div><div><Shapes className="mb-3 size-5 text-primary"/><h2 className="text-lg font-semibold">Explore business features</h2><p className="mt-2 text-sm text-muted-foreground">Add optional capabilities as your business grows.</p><Button className="mt-5" size="sm" variant="ghost" asChild><Link to="/workspace/features">Explore features<ArrowRight/></Link></Button></div></section>}
+  </>;
 }

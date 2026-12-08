@@ -131,7 +131,7 @@ export function useAccountWorkspace() {
   const myPendingInvitations: PendingMyInvitation[] =
     userId && userEmail
       ? state.invitations
-          .filter((i) => i.status === "Invited" && normalizeEmail(i.invitee_email) === userEmail)
+          .filter((i) => i.status === "Invited" && (!i.expires_at || i.expires_at > new Date().toISOString()) && normalizeEmail(i.invitee_email) === userEmail)
           .map((i) => {
             const biz = state.businesses.find((b) => b.id === i.business_id);
             const opNames = i.operation_ids
@@ -231,6 +231,9 @@ export async function createAccountInvitation(input: {
   inviteeEmail: string;
   role: "manager" | "employee" | "developer";
   operationIds: string[];
+  workflowRoles?: Record<string, string>;
+  note?: string;
+  draft?: boolean;
 }) {
   updateOnboardingState((prev) => createInvitationInState(prev, input));
 }
@@ -322,5 +325,16 @@ export async function submitAccountAccessRequest(businessReference: string, note
   updateOnboardingState((prev) => {
     if (!prev.activeSessionUserId) throw new Error("Sign in to request access.");
     return submitAccessRequestInState(prev, prev.activeSessionUserId, businessReference, note);
+  });
+}
+export async function setAccountInvitationStatus(invitationId: string, status: "Invited" | "Declined" | "Expired" | "Revoked") {
+  updateOnboardingState(prev => {
+    const inv = prev.invitations.find(i => i.id === invitationId);
+    if (!inv || inv.status === 'Accepted') throw new Error('Invitation is no longer editable.');
+    const userId = prev.activeSessionUserId;
+    const own = prev.memberships.some(m => m.business_id === inv.business_id && m.user_id === userId && m.status === 'Active' && ['owner','manager'].includes(m.role));
+    const recipient = prev.accounts.some(a => a.id === userId && normalizeEmail(a.email) === normalizeEmail(inv.invitee_email));
+    if (!own && !(recipient && status === 'Declined')) throw new Error('Invitation access required.');
+    return {...prev,invitations:prev.invitations.map(i => i.id === invitationId ? {...i,status} : i)};
   });
 }

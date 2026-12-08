@@ -203,6 +203,7 @@ export function splitBill(
   const actor = requirePermission(state, "bill.manage", {
     ...(input.staffId ? { staffId: input.staffId } : {}),
   });
+  if (state.meta.merchant && !state.serviceConfiguration?.allowSplit) throw new ServeDomainError("SETUP_REQUIRED", "Split billing is not enabled for this operation.");
   const bill = state.bills.find((b) => b.id === input.billId);
   if (!bill || bill.status === "voided" || bill.status === "settled") {
     throw new ServeDomainError("INVALID_STATE", "Only open bills can be split.");
@@ -328,6 +329,7 @@ export function recordPayment(
   const openShift = input.registerShiftId
     ? state.shifts.find((s) => s.id === input.registerShiftId && s.status === "open")
     : state.shifts.find((s) => s.status === "open");
+  if (state.meta.merchant && (!openShift || !state.registers.find(r => r.id === openShift.registerId)?.paymentMethods?.includes(input.method))) throw new ServeDomainError("SETUP_REQUIRED", "Open a configured register and select an accepted payment method.");
   if (input.method === "cash" && !openShift) {
     throw new ServeDomainError(
       "SHIFT_REQUIRED",
@@ -664,6 +666,7 @@ export function decideApproval(
     ...(input.staffId ? { staffId: input.staffId } : {}),
   });
   const req = state.approvals.find((a) => a.id === input.approvalId);
+  if (state.meta.merchant && req?.requestedByStaffId === actor.id) throw new ServeDomainError("SEPARATE_APPROVER", "Another authorized person must review your request.");
   if (!req || req.status !== "pending") {
     throw new ServeDomainError("NOT_FOUND", "Pending approval request not found.");
   }

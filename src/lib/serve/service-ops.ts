@@ -308,6 +308,7 @@ export function openGuestSession(
   const actor = requirePermission(state, "session.open", {
     ...(input.staffId ? { staffId: input.staffId } : {}),
   });
+  if (state.meta.merchant && !state.serviceConfiguration?.modes.includes(input.serviceMode)) throw new ServeDomainError("SETUP_REQUIRED", "This service mode is not configured for this operation.");
   const guestName = input.guestName.trim() || "Walk-in Guest";
   if (!Number.isFinite(input.partySize) || input.partySize < 1 || input.partySize > 50) {
     throw new ServeDomainError("INVALID_INPUT", "Party size must be between 1 and 50.");

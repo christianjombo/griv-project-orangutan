@@ -1,268 +1,57 @@
-import { useState } from "react";
-import { Link } from "@tanstack/react-router";
-import { ArrowRight, MapPin, CircleCheck, Circle, Save } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { templates } from "@/lib/sim/rebuild/model";
-import {
-  assignAccountOperationLocation,
-  saveAccountOperationSetup,
-  useAccountWorkspace,
-} from "@/lib/account/workspace";
-import { PRODUCT_LABELS } from "@/lib/hierarchy/model";
-import { PageTitle, Restricted } from "./Shell";
-import { Field } from "./Register";
-import { categoryIcons } from "./Overview";
-import { ServeHome } from "@/components/griv/serve/ServeHome";
-import { RetailHome } from "@/components/griv/retail/RetailHome";
-
-export function OperationWorkspace({ operationId }: { operationId: string }) {
-  const account = useAccountWorkspace();
-  const [task, setTask] = useState<string | null>(null);
-  const [value, setValue] = useState("");
-  const [saved, setSaved] = useState(false);
-
-  if (account.isLoading) {
-    return <p className="py-12 text-sm text-muted-foreground">Loading operation…</p>;
-  }
-  const op = account.visibleOperations.find((o) => o.id === operationId);
-  if (!op) return <Restricted />;
-
-  const template = templates[op.category];
-  const Icon = categoryIcons[op.category];
-  const ready = template.tasks.every((t) => Boolean(op.setup[t]?.trim()));
-  const location = op.location_id
-    ? account.locations.find((l) => l.id === op.location_id)
-    : undefined;
-  const businessLocations = account.locations.filter((l) => l.business_id === op.business_id);
-  const opZones = account.zones.filter((z) => z.operationId === op.id);
-  const business = account.businesses.find((b) => b.id === op.business_id);
-  const canEdit = account.canManageBusiness;
-  const isServe = template.product === "serve";
-  const isRetail = template.product === "retail";
-
-  return (
-    <>
-      <PageTitle
-        eyebrow={`${PRODUCT_LABELS[template.product]} / ${location?.name ?? "Location assignment required"}`}
-        title={op.name}
-        description={`${template.label} · ${ready ? "Setup complete" : "Operation setup in progress"}`}
-        action={
-          <Button variant="outline" asChild>
-            <Link to="/workspace">
-              <ArrowRight />
-              Business overview
-            </Link>
-          </Button>
-        }
-      />
-      <section className="mb-8 flex flex-wrap items-center gap-5 border-y py-6">
-        <span className="grid size-16 place-items-center rounded-lg bg-success/40 text-success-foreground">
-          <Icon className="size-8" />
-        </span>
-        <div className="flex-1">
-          <h2 className="text-xl font-semibold">
-            {ready ? "Initial operation setup is saved." : "Configure your operation details."}
-          </h2>
-          <p className="mt-2 text-sm text-muted-foreground">
-            {template.tasks.filter((t) => op.setup[t]?.trim()).length} of {template.tasks.length}{" "}
-            essential setup tasks complete
-          </p>
-        </div>
-        <span className="rounded-md bg-highlight/60 px-3 py-2 text-xs font-medium">
-          {ready ? "Setup complete" : "Setup required"}
-        </span>
-      </section>
-      {isServe && (
-        <section className="mb-10">
-          <ServeHome
-            meta={{
-              operationId: op.id,
-              operationName: op.name,
-              businessId: op.business_id,
-              businessName: business?.name ?? "Griv Business",
-              locationId: op.location_id ?? `unassigned_${op.business_id}`,
-              locationName: location?.name ?? "Unassigned location",
-              currency: "NGN",
-            }}
-            ownerName={account.activeMembership?.display_name ?? "Operation Owner"}
-            canManageBusiness={canEdit}
-          />
-        </section>
-      )}
-      {isRetail && (
-        <section className="mb-10">
-          <RetailHome
-            meta={{
-              operationId: op.id,
-              operationName: op.name,
-              businessId: op.business_id,
-              businessName: business?.name ?? "Griv Business",
-              locationId: op.location_id ?? `unassigned_${op.business_id}`,
-              locationName: location?.name ?? "Unassigned location",
-              currency: "NGN",
-            }}
-            ownerName={account.activeMembership?.display_name ?? "Store Manager"}
-            canManageBusiness={canEdit}
-          />
-        </section>
-      )}
-      <div className="grid gap-10 xl:grid-cols-[1.1fr_1fr]">
-        <section>
-          <h2 className="mb-5 text-xl font-semibold">Operation setup</h2>
-          {template.tasks.map((t, i) => (
-            <div key={t} className="border-t py-5">
-              <div className="flex items-center gap-3">
-                {op.setup[t]?.trim() ? (
-                  <CircleCheck className="size-5 shrink-0 text-credit" />
-                ) : (
-                  <Circle className="size-5 shrink-0 text-muted-foreground" />
-                )}
-                <div className="flex-1">
-                  <h3 className="text-sm font-semibold">{t}</h3>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    {op.setup[t]?.trim() ? "Saved to your account" : `Step ${i + 1} · Not configured`}
-                  </p>
-                </div>
-                {canEdit && (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => {
-                      setTask(t);
-                      setValue(op.setup[t] || "");
-                      setSaved(false);
-                    }}
-                  >
-                    {op.setup[t] ? "Edit" : "Configure"}
-                    <ArrowRight />
-                  </Button>
-                )}
-              </div>
-              {task === t && (
-                <form
-                  className="mt-5 space-y-4"
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    if (!value.trim()) return;
-                    void saveAccountOperationSetup(op.id, { ...op.setup, [t]: value.trim() }).then(
-                      async () => {
-                        await account.refresh();
-                        setTask(null);
-                        setSaved(true);
-                      },
-                    );
-                  }}
-                >
-                  <Field label={t}>
-                    <textarea
-                      required
-                      className="field min-h-28"
-                      value={value}
-                      onChange={(e) => setValue(e.target.value)}
-                    />
-                  </Field>
-                  <div className="flex gap-2">
-                    <Button type="submit">
-                      <Save />
-                      Save configuration
-                    </Button>
-                    <Button type="button" variant="ghost" onClick={() => setTask(null)}>
-                      Cancel
-                    </Button>
-                  </div>
-                </form>
-              )}
-            </div>
-          ))}
-          {saved && (
-            <p role="status" className="mt-3 text-sm text-credit">
-              Configuration saved to your Griv account.
-            </p>
-          )}
-        </section>
-        <section>
-          <h2 className="mb-5 text-xl font-semibold">Operating context</h2>
-          <div className="flex gap-3 border-t py-4">
-            <MapPin className="size-5 text-muted-foreground" />
-            <div className="flex-1">
-              <p className="text-sm font-semibold">
-                {location?.name ?? "Location assignment required"}
-              </p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                {location
-                  ? location.address || "Operating address pending"
-                  : "Assign a physical Location before marking this operation ready."}
-              </p>
-              {!location && canEdit && businessLocations.length > 0 && (
-                <select
-                  aria-label="Assign location"
-                  className="field mt-2 h-9 text-xs"
-                  defaultValue=""
-                  onChange={(e) => {
-                    if (e.target.value) {
-                      void assignAccountOperationLocation(op.id, e.target.value);
-                    }
-                  }}
-                >
-                  <option value="">Choose a location…</option>
-                  {businessLocations.map((l) => (
-                    <option key={l.id} value={l.id}>
-                      {l.name}
-                    </option>
-                  ))}
-                </select>
-              )}
-            </div>
-          </div>
-          {opZones.length > 0 && (
-            <div className="border-t py-4">
-              <h3 className="text-sm font-semibold">Configured zones</h3>
-              <ul className="mt-2 space-y-1 text-sm text-muted-foreground">
-                {opZones.map((z) => (
-                  <li key={z.id}>{z.name} (Zone)</li>
-                ))}
-              </ul>
-            </div>
-          )}
-          <div className="border-t py-4">
-            <h3 className="text-sm font-semibold">Assigned team</h3>
-            {account.memberships
-              .filter(
-                (m) =>
-                  m.business_id === op.business_id &&
-                  (m.role === "owner" || m.role === "manager" || m.operation_ids.includes(op.id)),
-              )
-              .map((m) => (
-                <p key={m.id} className="mt-3 flex items-center justify-between gap-3 text-sm">
-                  {m.display_name}
-                  <span className="text-xs capitalize text-muted-foreground">
-                    {m.role} · {m.status}
-                  </span>
-                </p>
-              ))}
-          </div>
-        </section>
-      </div>
-      <section className="mt-9 border-t pt-7">
-        <h2 className="mb-4 text-xl font-semibold">{PRODUCT_LABELS[template.product]} workspace</h2>
-        <div className="grid gap-5 md:grid-cols-3">
-          {template.tasks.map((topic) => (
-            <div key={topic} className="border-l-2 border-primary pl-4">
-              <h3 className="text-sm font-semibold">{topic}</h3>
-              <p className="mt-2 whitespace-pre-line text-sm text-muted-foreground">
-                {op.setup[topic] || "No configuration yet"}
-              </p>
-            </div>
-          ))}
-        </div>
-        <p className="mt-6 border-t pt-4 text-xs text-muted-foreground">
-          {isServe
-            ? "Griv Serve role workspaces above operate on browser-local state for this operation; electronic payments remain simulated until live providers are connected."
-            : isRetail
-              ? "Griv Retail role workspaces above operate on browser-local state linked to shared location stock; electronic payments remain simulated until live providers are connected."
-              : `Initial setup and operating context are saved. Detailed ${template.product} operational workflows are upcoming; no live financial or stock movements execute here yet.`}
-        </p>
-      </section>
-    </>
-  );
+import { useState } from 'react';
+import { Link } from '@tanstack/react-router';
+import { ArrowRight, CircleCheck, Circle, Users, MapPin, BarChart3 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { templates } from '@/lib/sim/rebuild/model';
+import { assignAccountOperationLocation, useAccountWorkspace } from '@/lib/account/workspace';
+import { PRODUCT_LABELS } from '@/lib/hierarchy/model';
+import { useServeOperation, type ServeState } from '@/lib/serve';
+import { useRetailOperation, type RetailState } from '@/lib/retail';
+import { operationReadiness } from '@/lib/operations/readiness';
+import { membersForOperation, serveIdentity, retailIdentity } from '@/lib/operations/identity';
+import { accessibleWorkspacesForStaff } from '@/lib/serve/permissions';
+import { accessibleRetailWorkspaces } from '@/lib/retail/permissions';
+import { formatMoney } from '@/lib/money';
+import { PageTitle, Restricted } from './Shell';
+import { OperationSetup } from './operation/Setup';
+import { OperationNavigation, type OperationSection } from './operation/Navigation';
+import { Workforce } from './Workforce';
+export function OperationWorkspace({ operationId, section = 'overview' }: { operationId: string; section?: OperationSection }) {
+ const account = useAccountWorkspace();
+ const [task, setTask] = useState<string | null>(null); const [error,setError] = useState(''); const [notice,setNotice] = useState('');
+ const op = account.visibleOperations.find(o => o.id === operationId);
+ const location = account.locations.find(l => l.id === op?.location_id); const biz = account.businesses.find(b => b.id === op?.business_id);
+ const meta = { operationId, operationName: op?.name ?? 'Operation', businessId: op?.business_id ?? '', businessName: biz?.name ?? '', locationId: op?.location_id ?? '', locationName: location?.name ?? 'Location required', currency: 'NGN' as const, merchant: true };
+ const owner = account.activeMembership?.display_name ?? '';
+ const serveStore = useServeOperation(meta,owner); const retailStore = useRetailOperation({...meta,operationId: op?.product_key === 'retail' ? operationId : `unused_${operationId}`},owner);
+ if (account.isLoading) return <p className="py-12 text-sm text-muted-foreground">Loading operation…</p>;
+ if (!op || !biz) return <Restricted />;
+ const isServe = templates[op.category].product === 'serve'; const isRetail = templates[op.category].product === 'retail';
+ const userId = account.activeMembership?.user_id ?? '';
+ const serve = isServe ? serveIdentity({...serveStore.state,meta, zones: [...serveStore.state.zones, ...account.zones.filter(z => z.operationId === op.id && !serveStore.state.zones.some(v => v.id === z.id || v.name.toLowerCase() === z.name.toLowerCase())).map(z => ({id:z.id,name:z.name,kind:z.zoneType === 'vip' ? 'vip' as const : 'dining' as const,operationId:op.id,active:true}))]},account.memberships,userId) : null;
+ const retail = isRetail ? retailIdentity({...retailStore.state,meta},account.memberships,userId) : null;
+ const ready = operationReadiness(op,serve,retail); const members = membersForOperation(account.memberships,biz.id,op.id);
+ const mutateServe = (fn: (s: ServeState) => ServeState) => { setError('');setNotice('');try { if (serve) {serveStore.mutate(() => fn(serve));setNotice('Configuration saved in this browser.');} } catch(e) {setError(e instanceof Error ? e.message : 'Could not save.');} };
+ const mutateRetail = (fn: (s: RetailState) => RetailState) => { setError('');setNotice('');try { if (retail) {retailStore.mutate(() => fn(retail));setNotice('Configuration saved in this browser.');} } catch(e) {setError(e instanceof Error ? e.message : 'Could not save.');} };
+ const allowed = serve ? accessibleWorkspacesForStaff(serve.staff.find(s => s.id === userId),account.canManageBusiness) : retail ? accessibleRetailWorkspaces(retail.staff.find(s => s.id === userId),account.canManageBusiness) : [];
+ const tools = isRetail ? [{slug:'cashier',title:'Point of sale',detail:'Checkout, returns and register shifts'},{slug:'sales-floor',title:'Product lookup',detail:'Catalog, availability and assisted baskets'},{slug:'replenishment',title:'Replenishment',detail:'Shelf stock and stock movement'},{slug:'receiving',title:'Stock receiving',detail:'Goods receipts, put-away and transfers'},{slug:'supervisor',title:'Approvals & reconciliation',detail:'Returns, exceptions and cash variance'},{slug:'procurement',title:'Purchasing',detail:'Purchase orders and supplier invoices'}] : [{slug:'floor',title: op.category === 'restaurant' ? 'Tables, guests & orders' : 'Floor, zones & guest tabs',detail:'Guest sessions, table service and order history'},{slug:'bar',title:'Bar fulfillment & bottle service',detail:'Drinks, portions and fulfillment queue'},{slug:'kitchen',title:'Kitchen tickets',detail:'Preparation routing and handover'},{slug:'cashier',title:'Billing & checkout',detail:'Bills, tabs, splits and shifts'},{slug:'floor-manager',title:'Approvals & floor activity',detail:'Service exceptions and staff handover'},{slug:'inventory',title:'Inventory & stock usage',detail:'Allocated stock, recipes and transfers'}];
+ const money = retail ? retail.sales.filter(s => s.status === 'completed').reduce((n,s) => n+s.totalDue,0) : serve ? serve.bills.reduce((n,b) => n+b.totalDue,0) : 0;
+ return <>
+   <p className="mb-4 flex flex-wrap items-center gap-2 text-xs text-muted-foreground"><Link to="/workspace">{biz.name}</Link><span>/</span>{location?.name ?? 'Location required'}<span>/</span>{op.name}</p>
+   <PageTitle eyebrow={`${PRODUCT_LABELS[templates[op.category].product]} · ${location?.name ?? 'Location required'}`} title={op.name} description={`${templates[op.category].label} operation · ${ready.status}`} action={<Button variant="outline" asChild><Link to="/workspace"><ArrowRight />Business overview</Link></Button>} />
+   <OperationNavigation operationId={op.id} active={section} />
+   {!location && <section className="mb-6 border-l-2 border-primary bg-cream p-4"><p className="text-sm font-medium">Assign this operation to a location</p>{account.canManageBusiness && <select aria-label="Assign location" className="field mt-3 max-w-sm" value="" onChange={e => {if(e.target.value) void assignAccountOperationLocation(op.id,e.target.value);}}><option value="">Choose location</option>{account.locations.filter(l => l.business_id === biz.id).map(l => <option key={l.id} value={l.id}>{l.name}</option>)}</select>}</section>}
+   {error && <p role="alert" className="mb-5 border-l-2 border-destructive bg-destructive/10 p-4 text-sm text-destructive">{error}</p>}{notice && <p role="status" className="mb-5 text-sm text-credit">{notice}</p>}
+   {section === 'overview' && <>
+      <section className="grid gap-8 border-y py-7 md:grid-cols-[1fr_auto]"><div><h2 className="text-2xl font-semibold">{ready.ready ? `${op.name} is ready.` : `Get your ${op.name.toLowerCase()} ready.`}</h2><p className="mt-3 max-w-xl text-sm text-muted-foreground">{ready.ready ? 'Your configured tools are available. Record activity to build your operation reports.' : `Complete the essential setup for ${isRetail ? 'products, stock and checkout' : 'orders, fulfillment and billing'}.`}</p><Button className="mt-5" asChild><Link to="/operations/$operationId" params={{operationId}} search={{section:ready.ready ? 'operations' : 'setup'}}>{ready.ready ? 'Open operations' : 'Continue setup'}<ArrowRight /></Link></Button></div><div className="self-center"><p className="font-mono text-3xl font-semibold">{ready.done} / {ready.total}</p><p className="mt-2 text-sm text-muted-foreground">Essential tasks complete</p><progress aria-label="Operation setup progress" className="mt-3 h-2 w-full accent-primary" value={ready.done} max={ready.total || 1}/></div></section>
+      <div className="mt-7 grid gap-8 md:grid-cols-2"><section><h3 className="mb-3 text-lg font-semibold">{ready.ready ? 'Configured resources' : 'Next steps'}</h3>{ready.tasks.map(t => <div key={t.id} className="flex gap-3 border-b py-4">{t.complete ? <CircleCheck className="size-5 shrink-0 text-credit"/> : <Circle className="size-5 shrink-0 text-muted-foreground"/>}<div><p className="text-sm font-medium">{t.label}</p><p className="mt-1 text-xs text-muted-foreground">{t.detail}</p></div></div>)}</section><section><h3 className="text-lg font-semibold">Team & operating context</h3><p className="mt-4 flex items-center gap-2 text-sm"><Users className="size-4"/>{members.length} active {members.length === 1 ? 'member' : 'members'}</p><p className="mt-3 flex items-center gap-2 text-sm"><MapPin className="size-4"/>{location?.name ?? 'Location required'}</p>{serve?.zones.map(z => <p key={z.id} className="mt-2 text-sm text-muted-foreground">{z.name} · Zone</p>)}<p className="mt-5 border-t pt-4 text-sm text-muted-foreground">{ready.activityCount ? `${ready.activityCount} recorded ${isRetail ? 'sales' : 'orders'}` : 'No activity recorded yet.'}</p></section></div>
+   </>}
+   {section === 'setup' && (account.canManageBusiness ? <>
+      <div className="mb-7 grid gap-3 sm:grid-cols-3">{ready.tasks.map(t => <Button key={t.id} variant={(task ?? ready.next?.id ?? ready.tasks[0]?.id) === t.id ? 'default' : 'outline'} className="h-auto justify-start whitespace-normal py-3 text-left" onClick={() => {setTask(t.id);setError('');setNotice('');}}>{t.complete ? <CircleCheck/> : <Circle/>}<span>{t.label}<span className="mt-1 block text-xs opacity-75">{t.complete ? 'Configured · Edit' : 'Configure'}</span></span></Button>)}</div>
+      {isServe || isRetail ? <OperationSetup key={`${op.id}:${task ?? ready.next?.id ?? ready.tasks[0]?.id}`} serve={serve} retail={retail} task={task ?? ready.next?.id ?? ready.tasks[0]?.id ?? ''} onServe={mutateServe} onRetail={mutateRetail} /> : <p className="py-8 text-sm text-muted-foreground">Detailed {PRODUCT_LABELS[templates[op.category].product]} configuration is not available yet. Existing business structure remains editable.</p>}
+   </> : <Restricted />)}
+   {section === 'operations' && <><h2 className="text-xl font-semibold">Daily operations</h2><p className="mt-2 mb-6 text-sm text-muted-foreground">Working as {owner}. {ready.ready ? 'Open a task to start work.' : 'Finish the relevant setup before recording activity.'}</p><div className="divide-y border-y">{tools.filter(t => allowed.includes(t.slug as never)).map(t => <div key={t.slug} className="flex items-center justify-between gap-4 py-5"><div><h3 className="font-semibold">{t.title}</h3><p className="mt-1 text-sm text-muted-foreground">{t.detail}</p></div><Button variant="outline" asChild><Link to={isRetail ? '/operations/$operationId/retail/$workspace' : '/operations/$operationId/serve/$workspace'} params={{operationId,workspace:t.slug}}>Open<ArrowRight /></Link></Button></div>)}</div>{!isServe && !isRetail && <p className="mt-5 text-sm text-muted-foreground">This product's daily workflows are not connected yet.</p>}</>}
+   {section === 'team' && (account.canManageBusiness ? <Workforce operationId={op.id}/> : <><h2 className="text-xl font-semibold">Your operation assignment</h2><p className="mt-4 text-sm">{owner} · {account.activeRole}</p></>)}
+   {section === 'reports' && <><h2 className="text-xl font-semibold">Operation reports</h2>{ready.activityCount === 0 ? <div className="border-y py-12 mt-6"><BarChart3 className="mb-4 size-8 text-muted-foreground"/><h3 className="text-xl font-semibold">No activity recorded yet.</h3><p className="mt-3 text-sm text-muted-foreground">Reports will appear as your business records sales, inventory movements and operational activity.</p></div> : <div className="mt-6 grid gap-6 border-y py-6 sm:grid-cols-3"><div><p className="text-sm text-muted-foreground">{isRetail ? 'Recorded sales' : 'Recorded orders'}</p><p className="mt-2 text-2xl font-semibold">{ready.activityCount}</p></div><div><p className="text-sm text-muted-foreground">{isRetail ? 'Recorded sales total' : 'Billed total (not collections)'}</p><p className="mt-2 font-mono text-xl">{formatMoney(money,'NGN')}</p></div><div><p className="text-sm text-muted-foreground">Pending approvals</p><p className="mt-2 text-2xl">{(retail?.approvals ?? serve?.approvals ?? []).filter(a => a.status === 'pending').length}</p></div></div>}<div className="mt-6 flex flex-wrap gap-3">{allowed.includes('finance') && <Button variant="outline" asChild><Link to={isRetail ? '/operations/$operationId/retail/$workspace' : '/operations/$operationId/serve/$workspace'} params={{operationId,workspace:'finance'}}>Collections & reconciliation<ArrowRight/></Link></Button>}{allowed.includes('manager') && <Button variant="outline" asChild><Link to={isRetail ? '/operations/$operationId/retail/$workspace' : '/operations/$operationId/serve/$workspace'} params={{operationId,workspace:'manager'}}>Performance & stock reports<ArrowRight/></Link></Button>}</div></>}
+ </>;
 }

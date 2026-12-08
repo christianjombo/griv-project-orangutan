@@ -70,6 +70,7 @@ export interface ServeContextMeta {
   locationId: string;
   locationName: string;
   currency: Currency;
+  merchant?: boolean;
 }
 
 export interface ServeZone {
@@ -95,9 +96,12 @@ export interface ServeStation {
   kind: StationKind;
   operationId: string;
   operationName: string;
+  active?: boolean;
 }
 
 export interface ServeRegister {
+  paymentMethods?: PaymentMethod[];
+  cashHandling?: string;
   id: string;
   name: string;
   stationId: string | null;
@@ -105,6 +109,7 @@ export interface ServeRegister {
 }
 
 export interface ServeStaffMember {
+  accountOwner?: boolean;
   id: string;
   name: string;
   role: ServeRole;
@@ -137,6 +142,7 @@ export interface ServeMenuItem {
   recipe: RecipeIngredient[];
   costEstimate: number;
   modifiers: string[];
+  description?: string;
 }
 
 export interface TableTransferRecord {
@@ -207,6 +213,7 @@ export interface ServeOrderItem {
   unitPrice: number;
   lineTotal: number;
   modifiers: string[];
+  description?: string;
   notes: string;
   stationId: string;
   stationName: string;
@@ -494,6 +501,7 @@ export interface ServePolicy {
 }
 
 export interface ServeState {
+  serviceConfiguration?: { modes: ServiceMode[]; settlement: "per_order" | "running_tab"; allowSplit: boolean };
   version: 1;
   meta: ServeContextMeta;
   scenarioTag: ScenarioId | null;

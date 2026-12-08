@@ -1,155 +1,17 @@
-import { useState } from "react";
-import { Search, ArrowRight, Wallet, Code2, Package, Users } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { CAPABILITY_OPTIONS } from "@/lib/sim/rebuild/registration";
-import {
-  updateAccountBusinessCapabilities,
-  useAccountWorkspace,
-} from "@/lib/account/workspace";
-import { PageTitle, Restricted } from "./Shell";
-
-const capabilityIcons = {
-  "Bulk Payouts": Wallet,
-  "API Access": Code2,
-  "Shared Inventory": Package,
-  "Workforce Management": Users,
-} as const;
-
+import { useState } from 'react';
+import { Link } from '@tanstack/react-router';
+import { Search, ArrowRight, Shapes } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { BUSINESS_FEATURES } from '@/lib/operations/features';
+import { updateAccountBusinessCapabilities, useAccountWorkspace } from '@/lib/account/workspace';
+import { PageTitle, Restricted } from './Shell';
 export function Features() {
-  const account = useAccountWorkspace();
-  const [query, setQuery] = useState("");
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
-
-  if (!account.canManageBusiness || !account.activeBusiness) return <Restricted />;
-
-  const biz = account.activeBusiness;
-  const opCategories = account.operations
-    .filter((o) => o.business_id === biz.id)
-    .map((o) => o.category);
-  const selected = CAPABILITY_OPTIONS.find((c) => c.id === selectedId);
-  const isRequested = Boolean(selectedId && biz.requested_capabilities.includes(selectedId));
-
-  const toggleCapability = async (capabilityId: string, enable: boolean) => {
-    setError("");
-    setSaving(true);
-    try {
-      const next = enable
-        ? Array.from(new Set([...biz.requested_capabilities, capabilityId]))
-        : biz.requested_capabilities.filter((c) => c !== capabilityId);
-      await updateAccountBusinessCapabilities(biz, opCategories, next);
-      await account.refresh();
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not update capability request.");
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  return (
-    <>
-      <PageTitle
-        eyebrow="BUSINESS FEATURES"
-        title="More possibilities for your business."
-        description="Request shared capabilities for this business. Activation requires separate eligibility review."
-      />
-      <div className="mb-6 flex max-w-md items-center gap-3 rounded-md border px-3">
-        <Search className="size-4 text-muted-foreground" />
-        <input
-          className="h-11 w-full bg-transparent text-sm outline-none"
-          aria-label="Search features"
-          placeholder="Search business features"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-        />
-      </div>
-      <div className="grid gap-5 md:grid-cols-2">
-        {CAPABILITY_OPTIONS.filter((c) =>
-          c.label.toLowerCase().includes(query.toLowerCase()),
-        ).map((c) => {
-          const Icon = capabilityIcons[c.id as keyof typeof capabilityIcons] ?? Package;
-          const requested = biz.requested_capabilities.includes(c.id);
-          return (
-            <div key={c.id} className="flex flex-col rounded-lg border p-6">
-              <div className="mb-5 flex items-center justify-between">
-                <span className="grid size-11 place-items-center rounded-lg bg-success/40 text-success-foreground">
-                  <Icon className="size-5" />
-                </span>
-                <span className="text-xs text-muted-foreground">
-                  {requested ? "Requested · Review required" : "Available to request"}
-                </span>
-              </div>
-              <h2 className="text-xl font-semibold">{c.label}</h2>
-              <p className="mt-2 text-sm text-muted-foreground">{c.summary}</p>
-              <div className="mt-6 flex items-center justify-between border-t pt-4">
-                <span className="text-xs text-muted-foreground">Separate eligibility review</span>
-                <Button
-                  variant="ghost"
-                  onClick={() => {
-                    setError("");
-                    setSelectedId(c.id);
-                  }}
-                >
-                  View feature
-                  <ArrowRight />
-                </Button>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-      <p className="mt-7 text-xs text-muted-foreground">
-        Requesting a feature records your interest on your business record and updates your
-        verification checklist. It does not grant employee permissions, API scopes, or live
-        financial execution.
-      </p>
-      <Dialog
-        open={selectedId !== null}
-        onOpenChange={(o) => {
-          if (!o) setSelectedId(null);
-        }}
-      >
-        <DialogContent>
-          <DialogTitle>{selected?.label}</DialogTitle>
-          <DialogDescription>{selected?.summary}</DialogDescription>
-          <div className="border-y py-4">
-            <h3 className="text-sm font-semibold">Eligibility & review requirement</h3>
-            <p className="mt-2 text-sm text-muted-foreground">{selected?.verificationNote}</p>
-            <p className="mt-3 text-xs text-muted-foreground">
-              Automated activation and live financial execution are not connected yet. Requests
-              remain pending review.
-            </p>
-          </div>
-          {error && (
-            <p role="alert" className="text-sm text-destructive">
-              {error}
-            </p>
-          )}
-          {selected && (
-            <div className="flex flex-wrap gap-2">
-              {isRequested ? (
-                <Button
-                  variant="outline"
-                  disabled={saving}
-                  onClick={() => void toggleCapability(selected.id, false)}
-                >
-                  {saving ? "Updating…" : "Withdraw request"}
-                </Button>
-              ) : (
-                <Button
-                  disabled={saving}
-                  onClick={() => void toggleCapability(selected.id, true)}
-                >
-                  {saving ? "Saving…" : "Request capability"}
-                  <ArrowRight />
-                </Button>
-              )}
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
-    </>
-  );
+ const account=useAccountWorkspace();const [query,setQuery]=useState('');const [selectedId,setSelected]=useState<string|null>(null);const [error,setError]=useState('');
+ if(!account.canManageBusiness || !account.activeBusiness)return <Restricted/>;
+ const biz=account.activeBusiness;const ops=account.operations.filter(o=>o.business_id===biz.id);const feature=BUSINESS_FEATURES.find(f=>f.id===selectedId);const requested=Boolean(feature && biz.requested_capabilities.includes(feature.id));
+ const toggle=(id:string)=>{setError('');void updateAccountBusinessCapabilities(biz,ops.map(o=>o.category),biz.requested_capabilities.includes(id)?biz.requested_capabilities.filter(c=>c!==id):[...biz.requested_capabilities,id]).catch(e=>setError(e instanceof Error?e.message:'Could not save.'));};
+ return <><PageTitle eyebrow="BUSINESS FEATURES" title="Capabilities for your business." description="Included operations, optional enhancements and restricted service requests."/><label className="mb-7 flex max-w-md items-center gap-3 rounded-md border px-3"><Search className="size-4 text-muted-foreground"/><input aria-label="Search features" className="h-11 w-full bg-transparent text-sm outline-none" placeholder="Search features" value={query} onChange={e=>setQuery(e.target.value)}/></label>
+ {(['included','optional','restricted'] as const).map(group=><section key={group} className="mb-9 border-t pt-6"><h2 className="text-xl font-semibold">{{included:'Included operational capabilities',optional:'Optional product enhancements',restricted:'Restricted capabilities'}[group]}</h2><p className="mt-2 mb-5 text-sm text-muted-foreground">{{included:'Core tools follow product setup and staff permissions, not blanket regulatory approval.',optional:'Additional configuration for the way your operations work.',restricted:'Eligibility approval and activation are separate. Requests do not enable live services.'}[group]}</p><div className="grid gap-4 md:grid-cols-2">{BUSINESS_FEATURES.filter(f=>f.group===group && f.label.toLowerCase().includes(query.toLowerCase())).map(f=><article key={f.id} className="rounded-lg border p-5"><div className="flex justify-between gap-3"><Shapes className="size-5 text-primary"/><span className="text-xs text-muted-foreground">{group==='included'?'Included · Setup applies':biz.requested_capabilities.includes(f.id)?group==='restricted'?'Request pending':'Requires setup':group==='restricted'?'Available to request':'Available'}</span></div><h3 className="mt-4 text-lg font-semibold">{f.label}</h3><p className="mt-2 text-sm text-muted-foreground">{f.summary}</p><Button variant="ghost" className="mt-4 px-0" onClick={()=>{setSelected(f.id);setError('');}}>View feature<ArrowRight/></Button></article>)}</div></section>)}
+ <Dialog open={Boolean(feature)} onOpenChange={o=>{if(!o)setSelected(null);}}><DialogContent><DialogTitle>{feature?.label}</DialogTitle><DialogDescription>{feature?.summary}</DialogDescription><div className="space-y-3 border-y py-4 text-sm"><p>Products: Griv Serve & Griv Retail</p><p>{feature?.group==='included'?'Included with operational products. No financial eligibility approval required.':feature?.group==='optional'?'Optional enhancement. Operational setup and authorized stock access apply.':'Separate eligibility review required; approval does not automatically activate services.'}</p><p className="text-muted-foreground">{feature?.setup}</p><p className="font-medium">{feature?.group==='included'?'Included':requested?feature?.group==='restricted'?'Request pending':'Requires setup':'Available'}</p></div>{error && <p role="alert" className="text-sm text-destructive">{error}</p>}{feature?.group==='included'?<Button asChild><Link to="/workspace">Configure operations<ArrowRight/></Link></Button>:<>{feature && <Button variant={requested?'outline':'default'} onClick={()=>toggle(feature.id)}>{requested?'Withdraw request':feature.group==='restricted'?'Request capability':'Add to setup'}<ArrowRight/></Button>}{feature?.id==='API Access' && <Button variant="outline" asChild><Link to="/workspace/developer">Define API scopes<ArrowRight/></Link></Button>}</>}</DialogContent></Dialog></>;
 }

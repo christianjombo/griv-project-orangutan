@@ -27,11 +27,11 @@ export function CashierWorkspace({
   const [floatAmt, setFloatAmt] = useState("50000");
   const [countedCash, setCountedCash] = useState("");
   const [selectedBillId, setSelectedBillId] = useState(state.bills[0]?.id ?? "");
-  const [splitNames, setSplitNames] = useState("Emmanuel, Chidi, Uche, Damilola, Tobi, Kemi");
+  const [splitNames, setSplitNames] = useState(state.meta.merchant ? "" : "Emmanuel, Chidi, Uche, Damilola, Tobi, Kemi");
   const [payMethod, setPayMethod] = useState<PaymentMethod>("cash");
   const [payAmounts, setPayAmounts] = useState<Record<string, string>>({});
   const [discountPct, setDiscountPct] = useState("10");
-  const [discountReason, setDiscountReason] = useState("VIP guest courtesy");
+  const [discountReason, setDiscountReason] = useState(state.meta.merchant ? "" : "VIP guest courtesy");
 
   const unbilledTabs = state.tabs.filter(
     (t) =>
@@ -105,7 +105,7 @@ export function CashierWorkspace({
                   onMutate(
                     (s) =>
                       openRegisterShift(s, {
-                        registerId: registerId || s.registers[0]!.id,
+                        registerId: registerId || s.registers[0]?.id || "",
                         openingFloat: Number(floatAmt) || 0,
                       }).state,
                     "Register shift opened",
@@ -364,9 +364,9 @@ export function CashierWorkspace({
                     value={payMethod}
                     onChange={(e) => setPayMethod(e.target.value as PaymentMethod)}
                   >
-                    <option value="cash">Cash (recorded)</option>
-                    <option value="card_simulated">Card terminal (simulated)</option>
-                    <option value="transfer_simulated">Bank transfer (simulated)</option>
+                    {(!state.meta.merchant || state.registers.find(r => r.id === openShift?.registerId)?.paymentMethods?.includes("cash")) && <option value="cash">Cash (recorded)</option>}
+                    {(!state.meta.merchant || state.registers.find(r => r.id === openShift?.registerId)?.paymentMethods?.includes("card_simulated")) && <option value="card_simulated">Card terminal (simulated)</option>}
+                    {(!state.meta.merchant || state.registers.find(r => r.id === openShift?.registerId)?.paymentMethods?.includes("transfer_simulated")) && <option value="transfer_simulated">Bank transfer (simulated)</option>}
                   </select>
                 </div>
                 {billAllocs.map((alloc) => {

@@ -580,6 +580,7 @@ export function decideRetailApproval(
   const actor = requireRetailPermission(state, "approval.decide", {
     ...(input.staffId ? { staffId: input.staffId } : {}),
   });
+  if (state.meta.merchant && apr.requestedByStaffId === actor.id) throw new RetailDomainError("SEPARATE_APPROVER", "Another authorized person must review your request.");
   if (input.decision === "approved") {
     if (apr.kind === "discount" && apr.percent !== undefined) {
       requireRetailPermission(state, "discount.apply", { staffId: actor.id, percent: apr.percent });

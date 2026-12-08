@@ -442,6 +442,7 @@ export function completeRetailSale(
     throw new RetailDomainError("PAYMENT_REQUIRED", "Enter at least one payment tender.");
   }
   for (const t of input.tenders) {
+    if (state.meta.merchant && !reg.paymentMethods?.includes(t.method)) throw new RetailDomainError("SETUP_REQUIRED", "This payment method is not enabled on this register.");
     if (!Number.isFinite(t.amount) || t.amount <= 0) {
       throw new RetailDomainError("INVALID_INPUT", "Each tender amount must be positive.");
     }
@@ -492,7 +493,7 @@ export function completeRetailSale(
 
   // Deduct stock from sales floor (fallback to backroom/stockroom if needed)
   const defaultFloorLoc =
-    input.deductFromLocationId ?? findStockLocationId(state, "sales_floor");
+    input.deductFromLocationId ?? (state.meta.merchant ? state.inventory.locations.find(l => l.kind === "sales_floor" && l.operationId === state.meta.operationId)?.id ?? "" : findStockLocationId(state, "sales_floor"));
   let nextInventory = state.inventory;
   for (const line of saleLines) {
     const stockItem = nextInventory.items.find((i) => i.id === line.stockItemId);
@@ -501,8 +502,9 @@ export function completeRetailSale(
     const locToUse =
       floorBal >= line.quantity
         ? defaultFloorLoc
-        : Object.entries(stockItem.balances).find(([, q]) => q >= line.quantity)?.[0] ??
+        : Object.entries(stockItem.balances).find(([id, q]) => q >= line.quantity && (!state.meta.merchant || state.inventory.locations.some(l => l.id === id && l.operationId === state.meta.operationId)))?.[0] ??
           defaultFloorLoc;
+    if (state.meta.merchant && !state.inventory.locations.some(l => l.id === locToUse && l.operationId === state.meta.operationId)) throw new RetailDomainError("STOCK_ALLOCATION", "Stock must be explicitly allocated to this operation before sale.");
     const mov = applyIdempotentMovement(nextInventory, {
       idempotencyKey: `retail_sale:${saleId}:${line.id}`,
       kind: "sale_consumption",

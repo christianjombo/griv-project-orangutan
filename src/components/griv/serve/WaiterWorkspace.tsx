@@ -184,7 +184,7 @@ export function WaiterWorkspace({
                   guestName: guestName || "Guest",
                   partySize: Number(partySize) || 1,
                   tableId: tbl ? tbl.id : null,
-                  serviceMode: zone?.kind === "vip" ? "vip" : tbl ? "table" : "open_tab",
+                  serviceMode: zone?.kind === "vip" ? "vip" : tbl ? "table" : s.serviceConfiguration?.modes.find(m => !["table","vip"].includes(m)) ?? "open_tab",
                 });
                 setSelectedSessionId(opened.session.id);
                 return opened.state;

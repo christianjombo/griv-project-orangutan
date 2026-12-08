@@ -32,6 +32,7 @@ const listeners = new Map<string, Set<() => void>>();
 let storageBound = false;
 
 function notify(operationId: string) {
+  if (typeof window !== "undefined") window.dispatchEvent(new Event("griv:operation-changed"));
   listeners.get(operationId)?.forEach((cb) => cb());
 }
 

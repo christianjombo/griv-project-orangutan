@@ -79,3 +79,10 @@
 - [x] Preserved-design UI for Phase A (Get Started dark Blackwood + warm cream split, Verify Email with 6-digit boxes + simulated browser inbox, dark Blackwood Welcome), Part B (Empty Personal Workspace with Add a business / Join a business / safe access requests), Phase B (7-step pale-peach sidebar + warm cream wizard at `/onboarding` and `/businesses/new`), and Part D (cream Business Creation Success at `/setup-complete`).
 - [x] Comprehensive automated acceptance suite (`src/test/onboarding-v4.test.ts`) covering all 16 acceptance tests from the v4 specification.
 - [ ] Real backend persistence, transactional email delivery for OTPs/invitations, legal entity document verification, and live payment/capability activation — intentionally browser-local / simulated per user instruction ("simulate the data or store in browser. Don't use a custom backend or lovable").
+
+## First-owner experience refactor
+- [x] Shared validated readiness and first-owner dashboard.
+- [x] Five-section operation navigation, connected editable setup and actual activity reports.
+- [x] Owner task access, scoped team invitations and preserved role workflows.
+- [x] Included/optional/restricted features, separate compliance contexts, API requests and no merchant demo controls.
+- [x] Eni end-to-end browser checks, regression tests and visual verification.

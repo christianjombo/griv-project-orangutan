@@ -712,10 +712,18 @@ export function createInvitationInState(
     inviteeEmail: string;
     role: "manager" | "employee" | "developer";
     operationIds: string[];
+    workflowRoles?: Record<string, string>;
+    note?: string;
+    draft?: boolean;
   },
   nowIso = new Date().toISOString(),
 ): OnboardingPlatformState {
   requireVerifiedUser(state, input.invitedByUserId);
+  const owner = state.businesses.find(b => b.id === input.businessId);
+  const manager = state.memberships.find(m => m.business_id === input.businessId && m.user_id === input.invitedByUserId && m.status === "Active" && ["owner","manager"].includes(m.role));
+  if (!owner || (owner.owner_user_id !== input.invitedByUserId && !manager)) throw new Error("Business management assignment required.");
+  if (!input.operationIds.length || input.operationIds.some(id => !state.operations.some(o => o.id === id && o.business_id === input.businessId))) throw new Error("Choose operations within this business.");
+  if (!/\S+@\S+\.\S+/.test(input.inviteeEmail)) throw new Error("Enter a valid email.");
   const inv: LocalInvitation = {
     id: makeId("inv"),
     business_id: input.businessId,
@@ -724,7 +732,10 @@ export function createInvitationInState(
     invitee_email: normalizeEmail(input.inviteeEmail),
     role: input.role,
     operation_ids: [...input.operationIds],
-    status: "Invited",
+    status: input.draft ? "Draft" : "Invited",
+    workflow_roles: input.workflowRoles ?? {},
+    note: input.note ?? "",
+    expires_at: new Date(new Date(nowIso).getTime() + 7 * 24 * 60 * 60 * 1000).toISOString(),
     accepted_by_user_id: null,
     accepted_at: null,
     created_at: nowIso,
@@ -743,6 +754,7 @@ export function acceptInvitationInState(
     (i) =>
       i.id === invitationId &&
       i.status === "Invited" &&
+      (!i.expires_at || i.expires_at > nowIso) &&
       normalizeEmail(i.invitee_email) === normalizeEmail(account.email),
   );
   if (!inv) throw new Error("No pending invitation was found for this account.");
@@ -753,6 +765,7 @@ export function acceptInvitationInState(
   const membership: LocalMembership = existingMem
     ? {
         ...existingMem,
+        workflow_roles: inv.workflow_roles ?? {},
         role: inv.role as Role,
         operation_ids: [...inv.operation_ids],
         status: "Active",
@@ -764,6 +777,7 @@ export function acceptInvitationInState(
         user_id: userId,
         display_name: account.displayName,
         email: account.email,
+        workflow_roles: inv.workflow_roles ?? {},
         role: inv.role as Role,
         operation_ids: [...inv.operation_ids],
         status: "Active",

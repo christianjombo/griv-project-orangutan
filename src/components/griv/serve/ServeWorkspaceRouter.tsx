@@ -3,6 +3,9 @@ import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { useAccountWorkspace } from "@/lib/account/workspace";
 import { templates } from "@/lib/sim/rebuild/model";
+import { OperationWorkspace } from "@/components/griv/rebuild/Operation";
+import { serveIdentity } from "@/lib/operations/identity";
+import { accessibleWorkspacesForStaff } from "@/lib/serve/permissions";
 import { Restricted } from "@/components/griv/rebuild/Shell";
 import {
   ServeDomainError,
@@ -58,9 +61,12 @@ export function ServeWorkspaceRouter({
     locationId: loc?.id ?? "",
     locationName: loc?.name ?? "Location",
     currency: "NGN",
+    merchant: true,
   };
   const ownerName = account.activeMembership?.display_name || "Operation Owner";
-  const serve = useServeOperation(meta, ownerName);
+  const serveStore = useServeOperation(meta, ownerName);
+  const currentState = serveIdentity({...serveStore.state, meta}, account.memberships, account.activeMembership?.user_id ?? "");
+  const serve = { ...serveStore, state: currentState, mutate: (fn: (s: ServeState) => ServeState) => serveStore.mutate(() => fn(currentState)) };
 
   if (account.isLoading) {
     return <p className="py-12 text-sm text-muted-foreground">Loading Griv Serve workspace…</p>;
@@ -87,6 +93,10 @@ export function ServeWorkspaceRouter({
   const slug: ServeWorkspaceSlug = VALID_WORKSPACES.includes(workspace as ServeWorkspaceSlug)
     ? (workspace as ServeWorkspaceSlug)
     : "floor";
+
+  if (slug === "setup") return <OperationWorkspace operationId={operationId} section="setup" />;
+  const allowed = accessibleWorkspacesForStaff(serve.state.staff.find(s => s.id === serve.state.activeStaffId), account.canManageBusiness);
+  if (!allowed.includes(slug)) return <Restricted />;
 
   const handleMutate = (fn: (s: ServeState) => ServeState, okMsg: string) => {
     setError(null);
@@ -132,14 +142,6 @@ export function ServeWorkspaceRouter({
         setNotice(null);
       }}
     >
-      {slug === "setup" && (
-        <SetupWorkspace
-          state={serve.state}
-          onMutate={handleMutate}
-          onLoadScenario={handleLoadScenario}
-          onReset={handleReset}
-        />
-      )}
       {slug === "floor" && <WaiterWorkspace state={serve.state} onMutate={handleMutate} />}
       {slug === "bar" && <BarWorkspace state={serve.state} onMutate={handleMutate} />}
       {slug === "kitchen" && <KitchenWorkspace state={serve.state} onMutate={handleMutate} />}

@@ -14,6 +14,7 @@ import {
   Truck,
   UtensilsCrossed,
 } from "lucide-react";
+import { OperationNavigation } from "@/components/griv/rebuild/operation/Navigation";
 import { Button } from "@/components/ui/button";
 import {
   accessibleRetailWorkspaces,
@@ -130,7 +131,7 @@ export function RetailLayout({
               </Link>
             </Button>
           )}
-          {matchingStaff && (
+          {routeMode === "simulator" && matchingStaff && (
             <Button
               type="button"
               size="sm"
@@ -140,7 +141,7 @@ export function RetailLayout({
               Act as {RETAIL_ROLES[matchingStaff.role].shortLabel} ({matchingStaff.name.split(" ")[0]})
             </Button>
           )}
-          <div className="flex items-center gap-2 rounded-lg border bg-cream/60 px-3 py-1.5 text-xs">
+          {routeMode === "simulator" ? <div className="flex items-center gap-2 rounded-lg border bg-cream/60 px-3 py-1.5 text-xs">
             <label htmlFor="retail-active-staff" className="text-muted-foreground">
               Operator
             </label>
@@ -156,10 +157,11 @@ export function RetailLayout({
                 </option>
               ))}
             </select>
-          </div>
+          </div> : <p className="text-sm text-muted-foreground">Working as <span className="font-medium text-foreground">{activeStaff?.name}</span></p>}
         </div>
       </div>
 
+      {routeMode === "operation" && <OperationNavigation operationId={operationId} active="operations" />}
       <nav aria-label="Griv Retail role workspaces" className="flex gap-1.5 overflow-x-auto pb-1">
         {RETAIL_TABS.filter((t) => allowed.has(t.slug)).map((tab) => {
           const count = badge(tab.slug);
@@ -172,7 +174,7 @@ export function RetailLayout({
           const inner = (
             <>
               <tab.icon className="size-3.5" />
-              <span>{tab.label}</span>
+              <span>{routeMode === "simulator" ? tab.label : ({floor:"Tables & orders",bar:"Bar fulfillment",kitchen:"Kitchen tickets",cashier:"Checkout", "floor-manager":"Approvals", inventory:"Stock",manager:"Performance",finance:"Reconciliation",setup:"Setup","sales-floor":"Product lookup",replenishment:"Replenishment",receiving:"Receiving",supervisor:"Approvals",procurement:"Purchasing"} as Record<string,string>)[tab.slug]}</span>
               {count > 0 && (
                 <span
                   className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] font-semibold ${

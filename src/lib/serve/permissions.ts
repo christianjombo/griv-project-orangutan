@@ -244,7 +244,7 @@ export function canPerform(
     };
   }
   const allowedActions = ROLE_ACTIONS[staff.role];
-  if (!allowedActions.includes(action)) {
+  if (!allowedActions.includes(action) && !staff.accountOwner) {
     return {
       allowed: false,
       reason: `${SERVE_ROLES[staff.role].label} is not authorized for ${action}.`,

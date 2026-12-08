@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { useAccountSession } from "@/lib/account/auth";
 import {
   acceptPendingInvitation,
+  setAccountInvitationStatus,
   submitAccountAccessRequest,
   useAccountWorkspace,
 } from "@/lib/account/workspace";
@@ -143,13 +144,13 @@ export function InvitationsPage() {
                       </span>
                     </p>
                   </div>
-                  <Button
+                  <div className="flex gap-2"><Button variant="outline" onClick={()=>void setAccountInvitationStatus(inv.id,"Declined")}>Decline</Button><Button
                     disabled={busyId === inv.id}
                     onClick={() => void handleAccept(inv.id)}
                   >
                     <Check />
                     {busyId === inv.id ? "Accepting…" : "Accept & open workspace"}
-                  </Button>
+                  </Button></div>
                 </div>
               ))
             )}

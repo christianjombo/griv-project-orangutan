@@ -261,7 +261,7 @@ export function SupervisorWorkspace({
               </div>
             ))}
           </div>
-          <form
+          {!state.meta.merchant && <form
             className="mt-4 flex flex-wrap gap-2 border-t pt-4 text-xs"
             onSubmit={(e) => {
               e.preventDefault();
@@ -292,7 +292,7 @@ export function SupervisorWorkspace({
             <Button type="submit" size="sm" variant="outline">
               Assign
             </Button>
-          </form>
+          </form>}
         </section>
       </div>
     </div>

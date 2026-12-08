@@ -1,70 +1,15 @@
-import { Link } from "@tanstack/react-router";
-import { Code2, ShieldCheck, ArrowUpRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { useAccountWorkspace } from "@/lib/account/workspace";
-import { PageTitle, Restricted } from "./Shell";
-
+import { useState } from 'react';
+import { Code2, Plus } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { useAccountWorkspace } from '@/lib/account/workspace';
+import { updateOnboardingState } from '@/lib/onboarding';
+import { PageTitle, Restricted } from './Shell';
+const SCOPES=[{id:'catalog.read',name:'Read catalogs',product:'Serve & Retail'},{id:'orders.read',name:'Read orders',product:'Serve'},{id:'sales.read',name:'Read sales',product:'Retail'},{id:'inventory.read',name:'Read allocated inventory',product:'Serve & Retail'}];
 export function Developer() {
-  const account = useAccountWorkspace();
-  if (
-    !account.activeBusiness ||
-    !["owner", "manager", "developer"].includes(account.activeRole)
-  ) {
-    return <Restricted />;
-  }
-
-  const biz = account.activeBusiness;
-  const apiRequested = biz.requested_capabilities.includes("API Access");
-
-  return (
-    <>
-      <PageTitle
-        eyebrow="DEVELOPER PLATFORM"
-        title="Build connections. Keep control."
-        description="Developer Sandbox and Live API access remain independent environments with separate capability-specific authorization."
-      />
-      <div className="grid gap-6 md:grid-cols-2">
-        <section className="rounded-lg border border-border p-6">
-          <div className="flex items-center justify-between gap-2">
-            <Code2 className="size-6 text-primary" />
-            <span className="rounded-md bg-muted px-2 py-1 text-xs text-muted-foreground">
-              Separate environment
-            </span>
-          </div>
-          <h2 className="mt-4 text-xl font-semibold">Griv Developer Sandbox</h2>
-          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-            An isolated technical environment for testing authorized APIs and webhooks for{" "}
-            <strong className="text-foreground">{biz.name}</strong>. Separate from Griv Production
-            and any temporary product demo.
-          </p>
-          <p className="mt-4 border-t pt-4 text-xs text-muted-foreground">
-            Sandbox application provisioning, key issuance, and webhook delivery are not connected
-            yet. No API keys or secrets are generated here.
-          </p>
-        </section>
-        <section className="rounded-lg border border-border p-6">
-          <div className="flex items-center justify-between gap-2">
-            <ShieldCheck className="size-6 text-primary" />
-            <span className="rounded-md bg-muted px-2 py-1 text-xs text-muted-foreground">
-              {apiRequested ? "API Access requested" : "Not requested"}
-            </span>
-          </div>
-          <h2 className="mt-4 text-xl font-semibold">Live API Eligibility</h2>
-          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-            Live credentials require completed business verification, capability-specific scope
-            approval, and dedicated key-issuing infrastructure. Sandbox access never authorizes
-            production API execution.
-          </p>
-          <div className="mt-4 border-t pt-4">
-            <Button variant="outline" size="sm" asChild>
-              <Link to="/workspace/features">
-                {apiRequested ? "View API Access request" : "Request API Access capability"}
-                <ArrowUpRight />
-              </Link>
-            </Button>
-          </div>
-        </section>
-      </div>
-    </>
-  );
+ const account=useAccountWorkspace();const [scopes,setScopes]=useState<string[]>([]);const [purpose,setPurpose]=useState('');const [error,setError]=useState('');
+ if(!account.activeBusiness || !['owner','manager','developer'].includes(account.activeRole))return <Restricted/>;
+ const biz=account.activeBusiness;
+ return <><PageTitle eyebrow="DEVELOPER PLATFORM" title="Request the connections you need." description="Discover integration capabilities and request purpose-specific API access. No credentials have been provisioned."/>
+ <section className="border-y py-6"><h2 className="text-xl font-semibold">API capability discovery</h2><p className="mt-2 text-sm text-muted-foreground">Planned product capabilities available to request; endpoints and documentation are not published yet.</p><form className="mt-6 space-y-5" onSubmit={e=>{e.preventDefault();setError('');if(!scopes.length || !purpose.trim()){setError('Choose scopes and explain your integration purpose.');return;}updateOnboardingState(s=>({...s,businesses:s.businesses.map(b=>b.id===biz.id?{...b,requested_capabilities:Array.from(new Set([...b.requested_capabilities,'API Access'])),api_requests:[...(b.api_requests ?? []),{id:crypto.randomUUID(),scopes,purpose:purpose.trim(),status:'Request pending' as const}]}:b)}));setPurpose('');setScopes([]);}}><fieldset className="divide-y"><legend className="mb-3 text-sm font-medium">Requested scopes</legend>{SCOPES.map(s=><label key={s.id} className="flex items-center gap-3 py-4"><input type="checkbox" checked={scopes.includes(s.id)} onChange={e=>setScopes(v=>e.target.checked?[...v,s.id]:v.filter(id=>id!==s.id))}/><Code2 className="size-4 text-primary"/><span className="flex-1"><span className="block text-sm font-medium">{s.name}</span><span className="text-xs text-muted-foreground">Griv {s.product}</span></span><span className="font-mono text-xs">{s.id}</span></label>)}</fieldset><label className="block text-sm font-medium">Purpose & justification<textarea required className="field mt-2" value={purpose} onChange={e=>setPurpose(e.target.value)}/></label>{error && <p role="alert" className="text-sm text-destructive">{error}</p>}<Button type="submit"><Plus/>Save access request</Button></form></section>
+ <section className="mt-8"><h2 className="text-xl font-semibold">Applications & scope reviews</h2>{!biz.api_requests?.length && <p className="py-6 text-sm text-muted-foreground">No applications or credentials yet.</p>}{biz.api_requests?.map(r=><div key={r.id} className="border-b py-5"><div className="flex flex-wrap justify-between gap-3"><h3 className="text-sm font-semibold">{r.purpose}</h3><span className="text-xs text-muted-foreground">{r.status}</span></div><p className="mt-2 font-mono text-xs text-muted-foreground">{r.scopes.join(' · ')}</p><p className="mt-2 text-xs text-muted-foreground">Each scope needs independent review. No approval or credential is implied.</p></div>)}</section></>;
 }

@@ -3,6 +3,9 @@ import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { useAccountWorkspace } from "@/lib/account/workspace";
 import { templates } from "@/lib/sim/rebuild/model";
+import { OperationWorkspace } from "@/components/griv/rebuild/Operation";
+import { retailIdentity } from "@/lib/operations/identity";
+import { accessibleRetailWorkspaces } from "@/lib/retail/permissions";
 import { Restricted } from "@/components/griv/rebuild/Shell";
 import {
   RetailDomainError,
@@ -58,9 +61,12 @@ export function RetailWorkspaceRouter({
     locationId: loc?.id ?? "",
     locationName: loc?.name ?? "Location",
     currency: "NGN",
+    merchant: true,
   };
   const ownerName = account.activeMembership?.display_name || "Store Manager";
-  const retail = useRetailOperation(meta, ownerName);
+  const retailStore = useRetailOperation(meta, ownerName);
+  const currentState = retailIdentity({...retailStore.state, meta}, account.memberships, account.activeMembership?.user_id ?? "");
+  const retail = { ...retailStore, state: currentState, mutate: (fn: (s: RetailState) => RetailState) => retailStore.mutate(() => fn(currentState)) };
 
   if (account.isLoading) {
     return <p className="py-12 text-sm text-muted-foreground">Loading Griv Retail workspace…</p>;
@@ -88,6 +94,10 @@ export function RetailWorkspaceRouter({
   const slug: RetailWorkspaceSlug = VALID_WORKSPACES.includes(workspace as RetailWorkspaceSlug)
     ? (workspace as RetailWorkspaceSlug)
     : "cashier";
+
+  if (slug === "setup") return <OperationWorkspace operationId={operationId} section="setup" />;
+  const allowed = accessibleRetailWorkspaces(retail.state.staff.find(s => s.id === retail.state.activeStaffId), account.canManageBusiness);
+  if (!allowed.includes(slug)) return <Restricted />;
 
   const handleMutate = (fn: (s: RetailState) => RetailState, okMsg: string) => {
     setError(null);
@@ -133,14 +143,6 @@ export function RetailWorkspaceRouter({
         setNotice(null);
       }}
     >
-      {slug === "setup" && (
-        <RetailSetupWorkspace
-          state={retail.state}
-          onMutate={handleMutate}
-          onLoadScenario={handleLoadScenario}
-          onReset={handleReset}
-        />
-      )}
       {slug === "cashier" && <RetailCashierWorkspace state={retail.state} onMutate={handleMutate} />}
       {slug === "sales-floor" && <SalesAssociateWorkspace state={retail.state} onMutate={handleMutate} />}
       {slug === "replenishment" && <ReplenishmentWorkspace state={retail.state} onMutate={handleMutate} />}
