@@ -11,7 +11,7 @@ export const Route = createFileRoute("/setup-complete")({
   head: () =>
     platformHead(
       "Business created",
-      "Your business is ready for setup. Choose an operation to configure first.",
+      "Your business is ready. Pick what to set up first.",
     ),
   component: Done,
 });

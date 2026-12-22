@@ -1,10 +1,20 @@
 import { Link } from "@tanstack/react-router";
-import { AlertCircle, ArrowRight, Check } from "lucide-react";
 import { Logo } from "@/components/griv/Logo";
 import { useAccountSession } from "@/lib/account/auth";
 import { useAccountWorkspace } from "@/lib/account/workspace";
 import { getActivityOption } from "@/lib/onboarding";
-import { ACTIVITY_ICONS } from "./StepsEarly";
+import { SetupSummaryPanel, type SetupSummary } from "./SetupSummaryPanel";
+
+function Notice({ title, children }: { title: string; children?: React.ReactNode }) {
+  return (
+    <div className="grid min-h-screen place-items-center bg-background px-6 text-center">
+      <div className="max-w-md">
+        <h1 className="text-2xl font-semibold">{title}</h1>
+        {children}
+      </div>
+    </div>
+  );
+}
 
 export function SetupCompleteScreen({ businessId }: { businessId?: string }) {
   const { data: session, isLoading: sessionLoading } = useAccountSession();
@@ -12,7 +22,7 @@ export function SetupCompleteScreen({ businessId }: { businessId?: string }) {
 
   if (sessionLoading || account.isLoading) {
     return (
-      <div className="grid min-h-screen place-items-center bg-cream text-sm text-muted-foreground">
+      <div className="grid min-h-screen place-items-center bg-background text-sm text-muted-foreground">
         Loading your new business…
       </div>
     );
@@ -20,14 +30,11 @@ export function SetupCompleteScreen({ businessId }: { businessId?: string }) {
 
   if (!session?.user) {
     return (
-      <div className="grid min-h-screen place-items-center bg-cream px-6 text-center">
-        <div className="max-w-md">
-          <h1 className="text-2xl font-semibold">Sign in to view your business</h1>
-          <Link to="/login" className="btn btn-primary mt-5">
-            Log in
-          </Link>
-        </div>
-      </div>
+      <Notice title="Sign in to view your business">
+        <Link to="/login" className="btn btn-primary mt-5">
+          Log in
+        </Link>
+      </Notice>
     );
   }
 
@@ -39,143 +46,105 @@ export function SetupCompleteScreen({ businessId }: { businessId?: string }) {
 
   if (!biz) {
     return (
-      <div className="grid min-h-screen place-items-center bg-cream px-6 text-center">
-        <div className="max-w-md">
-          <h1 className="text-2xl font-semibold">No created business found</h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Start onboarding to create your first business.
-          </p>
-          <Link to="/onboarding" className="btn btn-primary mt-5">
-            Set up my business
-          </Link>
-        </div>
-      </div>
+      <Notice title="No business found">
+        <p className="mt-2 text-sm text-muted-foreground">Set up your first business to begin.</p>
+        <Link to="/onboarding" className="btn btn-primary mt-5">
+          Set up my business
+        </Link>
+      </Notice>
     );
   }
 
   const locations = account.locations.filter((l) => l.business_id === biz.id);
   const operations = account.operations.filter((o) => o.business_id === biz.id);
   const zones = account.zones.filter((z) => z.businessId === biz.id);
-  const firstOp =
-    operations.find((o) => o.id === biz.first_operation_id) ?? operations[0] ?? null;
-  const unassignedCount = operations.filter(
-    (o) => o.location_assignment_status === "assignment_required",
-  ).length;
+  const firstOp = operations.find((o) => o.id === biz.first_operation_id) ?? operations[0] ?? null;
+  const hasVip = (operationId: string) => zones.some((z) => z.operationId === operationId);
+  const placeName = (locationId: string | null) =>
+    locations.find((l) => l.id === locationId)?.name ?? null;
+  const unassigned = operations.filter((o) => o.location_assignment_status === "assignment_required");
 
-  const summaryItems = [
-    "1 Business",
-    `${locations.length} initial ${locations.length === 1 ? "Location" : "Locations"}`,
-    `${operations.length} ${operations.length === 1 ? "Operation" : "Operations"}`,
-    `${biz.recommended_products.length} Griv ${biz.recommended_products.length === 1 ? "Product" : "Products"}`,
-    ...(zones.length > 0 ? [`${zones.length} VIP ${zones.length === 1 ? "Zone" : "Zones"}`] : []),
-  ];
+  const item = (op: (typeof operations)[number]) => {
+    const option = getActivityOption(op.category);
+    return { key: op.id, label: option.label, note: option.summary, vip: hasVip(op.id) };
+  };
+  const summary: SetupSummary = {
+    businessName: biz.name,
+    group: biz.organization_name ? { name: biz.organization_name } : null,
+    places: locations.map((location) => ({
+      id: location.id,
+      name: location.name,
+      items: operations.filter((o) => o.location_id === location.id).map(item),
+    })),
+    unplaced: unassigned.map(item),
+  };
 
   return (
-    <div className="flex min-h-screen flex-col bg-cream">
-      <div className="px-8 py-7">
-        <Link to="/workspace">
-          <Logo className="h-7" />
+    <div className="min-h-screen bg-background lg:grid lg:grid-cols-[minmax(0,1fr)_21rem]">
+      <main className="min-w-0 px-6 py-8 lg:px-14 lg:py-10">
+        <Link to="/workspace" aria-label="Griv workspace" className="inline-block">
+          <Logo className="h-11" />
         </Link>
-      </div>
-      <div className="flex flex-1 items-center justify-center px-6 pb-16">
-        <div className="w-full max-w-2xl animate-in fade-in zoom-in-95 duration-500">
-          <div className="text-center">
-            <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-success text-success-foreground">
-              <Check className="h-8 w-8" strokeWidth={2.5} />
-            </div>
-            <h1 className="mt-6 text-4xl font-semibold tracking-tight">
-              {biz.name} has been created.
-            </h1>
-            <p className="mt-2 text-muted-foreground">
-              Your business is ready for setup. Choose an operation to configure first.
-            </p>
-          </div>
 
-          <div className="panel mt-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 px-5 py-4 text-sm font-medium">
-            {summaryItems.map((item) => (
-              <span key={item} className="inline-flex items-center gap-1.5">
-                <Check className="h-4 w-4 text-primary" />
-                {item}
-              </span>
-            ))}
-          </div>
+        <div className="mt-14 animate-in fade-in duration-500">
+          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{biz.name} is ready</h1>
+          <p className="mt-2 text-muted-foreground">
+            Pick one to set up first. The others can wait.
+          </p>
 
-          {(biz.organization_association_status === "pending_approval" || unassignedCount > 0) && (
-            <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-border bg-highlight/70 px-4 py-3 text-xs text-highlight-foreground">
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-              <div className="space-y-1">
-                {biz.organization_association_status === "pending_approval" && (
-                  <p>
-                    Organization association with <strong>{biz.organization_name}</strong> is
-                    pending approval.
-                  </p>
-                )}
-                {unassignedCount > 0 && (
-                  <p>
-                    {unassignedCount} {unassignedCount === 1 ? "operation requires" : "operations require"}{" "}
-                    location assignment in Business Structure before becoming operational.
-                  </p>
-                )}
-              </div>
-            </div>
-          )}
-
-          <div className="mt-6 grid gap-3 sm:grid-cols-2">
+          <ul className="mt-8">
             {operations.map((op) => {
-              const opt = getActivityOption(op.category);
-              const Icon = ACTIVITY_ICONS[op.category];
-              const isFirst = op.id === firstOp?.id;
-              const opZones = zones.filter((z) => z.operationId === op.id);
+              const option = getActivityOption(op.category);
+              const place = placeName(op.location_id);
               return (
-                <Link
+                <li
                   key={op.id}
-                  to="/operations/$operationId"
-                  params={{ operationId: op.id }}
-                  className={`panel flex items-start gap-3.5 p-4 text-left transition-colors hover:border-primary ${
-                    isFirst ? "border-primary ring-1 ring-primary" : ""
-                  }`}
+                  className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-b py-4"
                 >
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-cream text-primary">
-                    <Icon className="h-5 w-5" />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="font-semibold">{op.name}</p>
-                      <span className="rounded bg-muted px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
-                        Not started
-                      </span>
-                    </div>
-                    <p className="mt-0.5 text-xs text-muted-foreground">{opt.setupPrompt}</p>
-                    <p className="mt-1.5 text-[11px] font-medium text-primary">
-                      {opt.productLabel}
-                      {opZones.length > 0 ? ` · ${opZones.map((z) => z.name).join(", ")}` : ""}
+                  <div className="min-w-0">
+                    <h2 className="text-lg font-semibold">{option.label}</h2>
+                    <p className="text-sm">
+                      {place ?? "Place not chosen yet"}
+                      {hasVip(op.id) ? " (with VIP area)" : ""}
                     </p>
+                    <p className="mt-0.5 text-sm text-muted-foreground">{option.firstTask}</p>
                   </div>
-                </Link>
+                  <Link
+                    to="/operations/$operationId"
+                    params={{ operationId: op.id }}
+                    aria-label={`Set up ${op.name}`}
+                    className={`btn h-11 shrink-0 px-4 text-sm ${
+                      op.id === firstOp?.id
+                        ? "btn-primary"
+                        : "bg-cream text-foreground hover:bg-accent"
+                    }`}
+                  >
+                    Set up
+                  </Link>
+                </li>
               );
             })}
-          </div>
+          </ul>
 
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-            {firstOp && (
-              <Link
-                to="/operations/$operationId"
-                params={{ operationId: firstOp.id }}
-                className="btn btn-primary"
-              >
-                Continue to {firstOp.name} setup
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            )}
-            <Link to="/workspace" className="btn btn-outline">
-              Go to business workspace
-            </Link>
-            <Link to="/workspace" className="btn btn-ghost text-sm">
-              Finish setup later
-            </Link>
-          </div>
+          {biz.organization_association_status === "pending_approval" && (
+            <p className="mt-6 rounded-xl bg-highlight px-4 py-3 text-sm text-highlight-foreground">
+              {biz.name} will show in {biz.organization_name} once the group&apos;s owner approves it.
+            </p>
+          )}
+
+          <p className="mt-7 max-w-2xl text-sm text-muted-foreground">
+            Taking online payments, inviting staff and verifying the business are waiting in your
+            workspace. Nothing here depends on them.
+          </p>
+          <Link
+            to="/workspace"
+            className="mt-6 inline-block text-sm font-semibold underline underline-offset-4 hover:text-primary"
+          >
+            Go to my workspace
+          </Link>
         </div>
-      </div>
+      </main>
+      <SetupSummaryPanel summary={summary} />
     </div>
   );
 }

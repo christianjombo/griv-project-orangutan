@@ -448,19 +448,40 @@ export function createBusinessFromOnboarding(
   }
 
   const businessId = makeId("biz");
-  const locationId = makeId("loc");
 
-  const location: LocalLocation = {
-    id: locationId,
-    business_id: businessId,
-    name: payload.city,
-    country: payload.country,
-    state_region: payload.stateRegion,
-    city: payload.city,
-    address: payload.address,
-    address_pending: !payload.address,
-    created_at: nowIso,
-  };
+  // One Location per place the owner named; older drafts have a single city instead.
+  const placeLocationIds = new Map<string, string>();
+  const newLocations: LocalLocation[] = payload.places.map((place, index) => {
+    const id = makeId("loc");
+    placeLocationIds.set(place.id, id);
+    const address = index === 0 ? payload.address : "";
+    return {
+      id,
+      business_id: businessId,
+      name: place.name,
+      country: payload.country,
+      state_region: payload.stateRegion,
+      city: place.name,
+      address,
+      address_pending: !address,
+      created_at: nowIso,
+    };
+  });
+  if (newLocations.length === 0) {
+    newLocations.push({
+      id: makeId("loc"),
+      business_id: businessId,
+      name: payload.city,
+      country: payload.country,
+      state_region: payload.stateRegion,
+      city: payload.city,
+      address: payload.address,
+      address_pending: !payload.address,
+      created_at: nowIso,
+    });
+  }
+  const locationId = newLocations[0]?.id ?? "";
+  const placeFlow = payload.places.length > 0;
 
   const newOperations: LocalOperation[] = [];
   const newZones: LocalZone[] = [];
@@ -468,34 +489,49 @@ export function createBusinessFromOnboarding(
 
   for (const cat of payload.activities) {
     const opt = getActivityOption(cat);
-    const opId = makeId("op");
-    const assignedToFirstLocation = payload.activitiesCoLocated;
-    const op: LocalOperation = {
-      id: opId,
-      business_id: businessId,
-      location_id: assignedToFirstLocation ? locationId : null,
-      location_assignment_status: assignedToFirstLocation ? "assigned" : "assignment_required",
-      name: opt.label,
-      category: cat,
-      product_key: opt.product,
-      setup: {},
-      setup_status: "not_started",
-      created_at: nowIso,
-    };
-    newOperations.push(op);
-    if (cat === payload.firstOperationCategory) {
-      firstOperationId = opId;
+    // Where this activity runs: each chosen place, or the single older-style location.
+    const sites: { locationId: string | null; placeName: string; vip: boolean }[] = placeFlow
+      ? payload.placements
+          .filter((p) => p.activity === cat)
+          .map((p) => ({
+            locationId: placeLocationIds.get(p.placeId) ?? null,
+            placeName: payload.places.find((pl) => pl.id === p.placeId)?.name ?? "",
+            vip: p.vip,
+          }))
+      : payload.activitiesCoLocated
+        ? [{ locationId, placeName: payload.city, vip: cat === "bar" && payload.hasVipSection }]
+        : [];
+    if (sites.length === 0) {
+      sites.push({ locationId: null, placeName: "", vip: cat === "bar" && payload.hasVipSection });
     }
-    if (cat === "bar" && payload.hasVipSection) {
-      newZones.push({
-        id: makeId("zn"),
-        businessId,
-        operationId: opId,
-        parentZoneId: null,
-        name: "VIP Section",
-        zoneType: "vip",
-        createdAt: nowIso,
+    for (const site of sites) {
+      const opId = makeId("op");
+      newOperations.push({
+        id: opId,
+        business_id: businessId,
+        location_id: site.locationId,
+        location_assignment_status: site.locationId ? "assigned" : "assignment_required",
+        name: sites.length > 1 && site.placeName ? `${opt.label} (${site.placeName})` : opt.label,
+        category: cat,
+        product_key: opt.product,
+        setup: {},
+        setup_status: "not_started",
+        created_at: nowIso,
       });
+      if (cat === payload.firstOperationCategory && !firstOperationId) {
+        firstOperationId = opId;
+      }
+      if (cat === "bar" && site.vip) {
+        newZones.push({
+          id: makeId("zn"),
+          businessId,
+          operationId: opId,
+          parentZoneId: null,
+          name: "VIP Section",
+          zoneType: "vip",
+          createdAt: nowIso,
+        });
+      }
     }
   }
 
@@ -560,7 +596,7 @@ export function createBusinessFromOnboarding(
     ...state,
     organizations: nextOrganizations,
     businesses: [...state.businesses, business],
-    locations: [...state.locations, location],
+    locations: [...state.locations, ...newLocations],
     operations: [...state.operations, ...newOperations],
     zones: [...state.zones, ...newZones],
     memberships: [...state.memberships, ownerMembership],

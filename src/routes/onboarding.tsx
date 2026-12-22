@@ -6,7 +6,7 @@ export const Route = createFileRoute("/onboarding")({
   head: () =>
     platformHead(
       "Set up your business",
-      "Configure your business structure, location, activities, payment preferences, and workspace in seven short steps.",
+      "Name your business, say what you run and where, and start working in four short steps.",
     ),
   component: BusinessOnboardingWizard,
 });

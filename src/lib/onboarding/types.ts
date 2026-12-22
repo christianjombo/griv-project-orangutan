@@ -41,6 +41,19 @@ export type AdditionalCapabilityId =
   | "Advanced procurement"
   | "Reservations";
 
+/** A place (town or branch) the business runs from, named by the owner during setup. */
+export interface OnboardingPlace {
+  id: string;
+  name: string;
+}
+
+/** One activity running at one place; `vip` only applies to Bar & Lounge. */
+export interface OnboardingPlacement {
+  activity: Category;
+  placeId: string;
+  vip: boolean;
+}
+
 export interface BusinessOnboardingDraft {
   id: string;
   ownerUserId: string;
@@ -64,6 +77,9 @@ export interface BusinessOnboardingDraft {
   activities: Category[];
   activitiesCoLocated: boolean;
   hasVipSection: boolean;
+  // What and where — places and which activity runs at each
+  places: OnboardingPlace[];
+  placements: OnboardingPlacement[];
   // Step 4 — How money moves
   receivingPayments: ReceivingPaymentMethod[];
   outgoingPayments: OutgoingPaymentMethod[];
@@ -72,6 +88,7 @@ export interface BusinessOnboardingDraft {
   additionalCapabilities: AdditionalCapabilityId[];
   // Step 6 — Your workspace
   organizationChoice: OrganizationChoice;
+  organizationChoiceMade: boolean;
   existingOrganizationId: string;
   newOrganizationName: string;
   firstOperationCategory: Category | "";
@@ -100,6 +117,8 @@ export interface SanitizedOnboardingPayload {
   activities: Category[];
   activitiesCoLocated: boolean;
   hasVipSection: boolean;
+  places: OnboardingPlace[];
+  placements: OnboardingPlacement[];
   receivingPayments: ReceivingPaymentMethod[];
   outgoingPayments: OutgoingPaymentMethod[];
   outgoingPaymentOther: string | null;
