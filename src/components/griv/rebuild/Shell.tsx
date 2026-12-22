@@ -1,5 +1,5 @@
-import { Link, useLocation, useNavigate } from "@tanstack/react-router";
-import { useState, type ReactNode } from "react";
+import { Link, useLocation, useNavigate, useParams, useSearch } from "@tanstack/react-router";
+import { useEffect, useState, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   LayoutDashboard,
@@ -13,8 +13,6 @@ import {
   Menu,
   X,
   Search,
-  Settings2,
-  Building2,
   Check,
   LogOut,
   LogIn,
@@ -33,13 +31,17 @@ import {
 } from "@/lib/account/auth";
 import { useAccountWorkspace } from "@/lib/account/workspace";
 import { useOperationSummaries } from "@/lib/operations/summary";
-import { OPERATION_SECTIONS } from "./operation/Navigation";
+import { rollup } from "@/lib/operations/metrics";
+import { locationKey, resolveScope, type ScopeSelection } from "@/lib/operations/scope";
+import { formatMoneyCompact } from "@/lib/money";
+import { ScopeBar } from "./scope/ScopeBar";
+import { needsOf } from "./scope/OwnerOverview";
 
 export function Shell({ children }: { children: ReactNode }) {
   const { data: session, isLoading: sessionLoading } = useAccountSession();
   const account = useAccountWorkspace();
   const queryClient = useQueryClient();
-  const summaries = useOperationSummaries(account.visibleOperations);
+  const summaries = useOperationSummaries(account.accessibleOperations);
   const navigate = useNavigate();
   const location = useLocation();
   const [mobile, setMobile] = useState(false);
@@ -51,6 +53,39 @@ export function Shell({ children }: { children: ReactNode }) {
   const [profileSaved, setProfileSaved] = useState(false);
 
   const user = session?.user ?? null;
+  const search = useSearch({ strict: false });
+  const routeParams = useParams({ strict: false });
+  const routeOperation = account.accessibleOperations.find((o) => o.id === routeParams.operationId);
+  const routeLocation = account.locations.find((l) => l.id === routeOperation?.location_id);
+
+  const selection: ScopeSelection = routeOperation
+    ? {
+        biz: routeOperation.business_id,
+        op: routeOperation.category,
+        ...(routeLocation ? { loc: locationKey(routeLocation.name) } : {}),
+      }
+    : location.pathname === "/workspace" || location.pathname === "/workspace/"
+      ? {
+          ...(typeof search.biz === "string" ? { biz: search.biz } : {}),
+          ...(typeof search.loc === "string" ? { loc: search.loc } : {}),
+          ...(typeof search.op === "string" ? { op: search.op } : {}),
+        }
+      : account.activeBusiness
+        ? { biz: account.activeBusiness.id }
+        : {};
+  const scope = resolveScope(selection, {
+    businesses: account.businesses,
+    locations: account.locations,
+    operations: account.accessibleOperations,
+  });
+  const scopeBusinessId = scope.businessId;
+  const activeBusinessId = account.activeBusiness?.id ?? null;
+  const setActiveBusinessId = account.setActiveBusinessId;
+  useEffect(() => {
+    // Setup pages follow the business picked in the switcher.
+    if (scopeBusinessId && scopeBusinessId !== activeBusinessId) setActiveBusinessId(scopeBusinessId);
+  }, [scopeBusinessId, activeBusinessId, setActiveBusinessId]);
+
 
   if (sessionLoading) {
     return (
@@ -122,23 +157,32 @@ export function Shell({ children }: { children: ReactNode }) {
     );
   }
 
-  const activeBusinessName = account.activeBusiness?.name;
-  const activeBusinessSubtitle = account.activeBusiness
-    ? `${account.activeBusiness.city} · ${account.activeBusiness.organization_name || "Independent business"}`
-    : "No business registered yet";
-
-  const operations = account.visibleOperations.map((o) => ({
-    id: o.id,
-    name: o.name,
-    locationId: o.location_id,
-  }));
-
   const activeRole: Role = account.activeRole;
   const manage = account.canManageBusiness;
   const hasBusiness = Boolean(account.activeBusiness);
+  const now = new Date();
+  const describe = (ids: string[]) => {
+    const rows = summaries.filter((s) => ids.includes(s.op.id));
+    const roll = rollup(rows.map((s) => s.facts), now);
+    const only = roll.sales.length === 1 ? roll.sales[0] : undefined;
+    return {
+      needs: rows.reduce((n, s) => n + needsOf(s, account.canManage), 0),
+      sales: only && only.today > 0 ? formatMoneyCompact(only.today, only.currency) : null,
+    };
+  };
+  const needsYou = describe(scope.operations.map((o) => o.id)).needs;
+  const operations = account.accessibleOperations.map((o) => ({
+    id: o.id,
+    name: o.name,
+    place: [
+      account.locations.find((l) => l.id === o.location_id)?.name,
+      account.businesses.find((b) => b.id === o.business_id)?.name,
+    ]
+      .filter(Boolean)
+      .join(" · "),
+  }));
 
-  const nav = [
-    { to: "/workspace", label: "Overview", icon: LayoutDashboard },
+  const setupNav = [
     ...(hasBusiness && manage
       ? [
           { to: "/workspace/structure", label: "Business structure", icon: Network },
@@ -152,8 +196,6 @@ export function Shell({ children }: { children: ReactNode }) {
       : []),
   ] as const;
 
-  const availableBusinesses = account.businesses.map((b) => ({ id: b.id, name: b.name }));
-
   const openProfile = () => {
     setProfileSaved(false);
     setProfileName(session?.profile?.display_name ?? "");
@@ -163,173 +205,138 @@ export function Shell({ children }: { children: ReactNode }) {
   };
 
   const displayUserName = session?.profile?.display_name || user.email || "Griv Account";
+  const onOverview = location.pathname === "/workspace" || location.pathname === "/workspace/";
+  const item = (on: boolean) =>
+    `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm ${on ? "bg-primary/15 font-semibold" : "hover:bg-primary/10"}`;
 
   return (
     <div className="min-h-screen bg-card text-foreground">
-      <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-60 flex-col overflow-y-auto bg-blackwood text-blackwood-foreground transition-transform lg:translate-x-0 ${mobile ? "translate-x-0" : "-translate-x-full"}`}
-      >
-        <div className="flex h-20 items-center justify-between px-7">
-          <Link to="/">
-            <img src="/brand/primary.transparent.logo.png" alt="Griv" className="w-24" />
-          </Link>
+      <header className="sticky top-0 z-30 flex items-center gap-3 bg-blackwood px-4 py-3 text-blackwood-foreground md:px-6">
+        <Button
+          variant="ghost"
+          size="icon"
+          className="shrink-0 text-blackwood-foreground hover:bg-blackwood-foreground/10 hover:text-blackwood-foreground lg:hidden"
+          aria-label="Open navigation"
+          onClick={() => setMobile(true)}
+        >
+          <Menu />
+        </Button>
+        <Link to="/workspace" className="hidden shrink-0 sm:block">
+          <img src="/brand/primary.transparent.logo.png" alt="Griv" className="w-20" />
+        </Link>
+        {hasBusiness ? (
+          <ScopeBar
+            scope={scope}
+            selection={selection}
+            describe={describe}
+            onSelect={(next) => void navigate({ to: "/workspace", search: next })}
+          />
+        ) : (
+          <span className="min-w-0 flex-1 truncate text-sm text-blackwood-foreground/75">No business yet</span>
+        )}
+        <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
+          {account.myPendingInvitations.length > 0 && (
+            <Button variant="outline" size="sm" asChild className="hidden border-blackwood-foreground/30 bg-transparent text-blackwood-foreground sm:inline-flex">
+              <Link to="/invitations">
+                <MailCheck className="size-3.5" />
+                {account.myPendingInvitations.length} invite
+                {account.myPendingInvitations.length === 1 ? "" : "s"}
+              </Link>
+            </Button>
+          )}
+          <Button
+            variant="outline"
+            className="border-blackwood-foreground/30 bg-transparent text-blackwood-foreground hover:bg-blackwood-foreground/10 hover:text-blackwood-foreground"
+            aria-label="Jump to"
+            onClick={() => setPanel("search")}
+          >
+            <Search />
+            <span className="hidden lg:inline">Jump to</span>
+          </Button>
           <Button
             variant="ghost"
             size="icon"
-            className="lg:hidden"
-            aria-label="Close navigation"
-            onClick={() => setMobile(false)}
+            className="hidden text-blackwood-foreground hover:bg-blackwood-foreground/10 hover:text-blackwood-foreground sm:inline-flex"
+            aria-label="Notifications"
+            onClick={() => setPanel("notices")}
           >
-            <X />
+            <Bell />
           </Button>
-        </div>
-        <div className="mx-4 border-y border-blackwood-foreground/15 py-4">
-          <label className="px-3 text-xs text-blackwood-foreground/55" htmlFor="business-context">
-            YOUR BUSINESS
-          </label>
-          <div className="mt-2 flex items-center gap-2 px-2">
-            <span className="grid size-9 shrink-0 place-items-center rounded-md bg-success text-success-foreground">
-              <Building2 className="size-4" />
-            </span>
-            {availableBusinesses.length > 0 ? (
-              <select
-                id="business-context"
-                aria-label="Business context"
-                className="min-w-0 flex-1 truncate bg-blackwood text-sm font-semibold outline-none"
-                value={account.activeBusiness?.id ?? ""}
-                onChange={(e) => account.setActiveBusinessId(e.target.value)}
-              >
-                {availableBusinesses.map((b) => (
-                  <option key={b.id} value={b.id}>
-                    {b.name}
-                  </option>
-                ))}
-              </select>
-            ) : (
-              <span className="min-w-0 flex-1 truncate text-sm font-semibold text-blackwood-foreground/75">
-                {activeBusinessName || "No business yet"}
-              </span>
-            )}
-          </div>
-          <p className="mt-2 px-3 text-xs text-blackwood-foreground/55">{activeBusinessSubtitle}</p>
-        </div>
-        <nav className="space-y-1 px-4 py-5">
-          {nav.map((n) => (
-            <Link
-              key={n.to}
-              to={n.to}
-              onClick={() => setMobile(false)}
-              className={`flex items-center gap-3 rounded-md px-3 py-2.5 text-sm ${location.pathname === n.to || (n.to === "/workspace" && location.pathname === "/") ? "bg-primary text-primary-foreground" : "text-blackwood-foreground/75 hover:bg-blackwood-foreground/10"}`}
-            >
-              <n.icon className="size-4" />
-              {n.label}
-            </Link>
-          ))}
-        </nav>
-        <div className="px-7 text-xs text-blackwood-foreground/45">OPERATIONS</div>
-        <nav className="mt-3 space-y-1 px-4">
-          {operations.map((op) => (
-            <div key={op.id}><Link
-              key={op.id}
-              to="/operations/$operationId"
-              params={{ operationId: op.id }}
-              onClick={() => setMobile(false)}
-              className={`flex items-center justify-between rounded-md px-3 py-2.5 text-sm hover:bg-blackwood-foreground/10 ${location.pathname.startsWith(`/operations/${op.id}`) ? "bg-blackwood-foreground/10" : ""}`}
-            >
-              <span className="flex items-center gap-3">
-                <span title={summaries.find(s=>s.op.id===op.id)?.status ?? "Not configured"} className={`size-1.5 shrink-0 rounded-full ${summaries.find(s=>s.op.id===op.id)?.ready ? "bg-success" : "bg-blackwood-foreground/35"}`} />
-                {op.name}
-              </span>
-              <ArrowUpRight className="size-3 text-blackwood-foreground/40" />
-            </Link>
-            {location.pathname.startsWith(`/operations/${op.id}`) && <div className="ml-7 border-l border-blackwood-foreground/20 pl-2">{OPERATION_SECTIONS.map(section => <Link key={section} to="/operations/$operationId" params={{operationId:op.id}} search={{section}} onClick={()=>setMobile(false)} className="block px-3 py-2 text-xs capitalize text-blackwood-foreground/65 hover:text-blackwood-foreground">{section}</Link>)}</div>}
-            </div>
-          ))}
-        </nav>
-        <div className="mt-auto px-5 pb-5">
-          <div className="mb-4 flex items-center gap-2 border-t border-blackwood-foreground/15 pt-4 text-xs text-blackwood-foreground/65">
-            <UserCheck className="size-4 text-success" />
-            Griv Production
-          </div>
           <Button
             variant="ghost"
-            className="h-auto w-full justify-start px-1 text-blackwood-foreground hover:bg-blackwood-foreground/10 hover:text-blackwood-foreground"
+            className="h-auto gap-2 px-1 text-blackwood-foreground hover:bg-blackwood-foreground/10 hover:text-blackwood-foreground"
+            aria-label="Your Griv account"
             onClick={openProfile}
           >
             <span className="grid size-9 place-items-center rounded-full bg-highlight text-highlight-foreground">
               {displayUserName.slice(0, 1).toUpperCase() || "G"}
             </span>
-            <span className="min-w-0 flex-1 text-left">
-              <span className="block truncate text-sm">{displayUserName}</span>
-              <span className="text-xs capitalize text-blackwood-foreground/55">
+            <span className="hidden min-w-0 text-left xl:block">
+              <span className="block max-w-36 truncate text-sm font-semibold">{displayUserName}</span>
+              <span className="block text-xs capitalize text-blackwood-foreground/65">
                 {account.activeBusiness ? activeRole : "Signed in"}
               </span>
             </span>
-            <Settings2 className="size-4" />
           </Button>
         </div>
-      </aside>
+      </header>
       {mobile && (
-        <div
-          className="fixed inset-0 z-30 bg-blackwood/40 lg:hidden"
-          onClick={() => setMobile(false)}
-        />
+        <div className="fixed inset-0 z-40 bg-blackwood/40 lg:hidden" onClick={() => setMobile(false)} />
       )}
-      <div className="lg:ml-60">
-        <header className="flex min-h-20 flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-3 md:px-10">
-          <div className="flex items-center gap-3">
-            <Button
-              variant="ghost"
-              size="icon"
-              className="lg:hidden"
-              aria-label="Open navigation"
-              onClick={() => setMobile(true)}
-            >
-              <Menu />
+      <div className="lg:flex">
+        <aside
+          className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col overflow-y-auto bg-cream p-4 transition-transform lg:sticky lg:top-[60px] lg:z-auto lg:h-[calc(100dvh-60px)] lg:w-60 lg:shrink-0 lg:translate-x-0 ${mobile ? "translate-x-0" : "-translate-x-full"}`}
+        >
+          <div className="mb-3 flex items-center justify-between lg:hidden">
+            <span className="text-sm font-semibold">Menu</span>
+            <Button variant="ghost" size="icon" aria-label="Close navigation" onClick={() => setMobile(false)}>
+              <X />
             </Button>
-            <span className="hidden text-sm text-muted-foreground sm:block">Workspace</span>
-            <span className="hidden text-border sm:block">/</span>
-            <span className="text-sm font-medium">{activeBusinessName || "Account setup"}</span>
           </div>
-          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-            <span className="flex items-center gap-1.5 rounded-md bg-cream px-2.5 py-1.5 text-xs font-medium text-foreground">
-              <span className="size-1.5 rounded-full bg-primary" />
-              Griv · Browser storage
-            </span>
-            {account.myPendingInvitations.length > 0 && (
-              <Button variant="outline" size="sm" asChild>
-                <Link to="/invitations">
-                  <MailCheck className="size-3.5" />
-                  {account.myPendingInvitations.length} invite
-                  {account.myPendingInvitations.length === 1 ? "" : "s"}
-                </Link>
-              </Button>
+          <nav aria-label="Workspace" className="space-y-1">
+            <Link to="/workspace" search={selection} onClick={() => setMobile(false)} className={item(onOverview)}>
+              <LayoutDashboard className="size-4" />
+              Overview
+            </Link>
+            {hasBusiness && (
+              <Link to="/workspace" search={selection} hash="needs-you" onClick={() => setMobile(false)} className={item(false)}>
+                <Bell className="size-4" />
+                <span className="flex-1">Needs you</span>
+                {needsYou > 0 && (
+                  <span className="grid size-6 place-items-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
+                    {needsYou}
+                  </span>
+                )}
+              </Link>
             )}
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label="Search workspace"
-              onClick={() => setPanel("search")}
-            >
-              <Search />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label="Notifications"
-              onClick={() => setPanel("notices")}
-            >
-              <Bell />
-            </Button>
-          </div>
-        </header>
-        <main className="mx-auto max-w-[1560px] px-5 py-7 md:px-10 md:py-9">{children}</main>
-        <footer className="mx-5 flex flex-wrap items-center justify-between gap-2 border-t border-border py-5 text-xs text-muted-foreground md:mx-10">
-          <span>Griv · Business, working together.</span>
-          <span>
-            Griv Production · Legal verification, credentials, and financial services require separate review
-          </span>
-        </footer>
+          </nav>
+          {setupNav.length > 0 && (
+            <nav aria-label="Setup and structure" className="mt-5 space-y-1 border-t border-foreground/10 pt-5">
+              <p className="px-3 pb-2 text-xs text-muted-foreground">
+                Setup and structure{account.activeBusiness ? ` · ${account.activeBusiness.name}` : ""}
+              </p>
+              {setupNav.map((n) => (
+                <Link key={n.to} to={n.to} onClick={() => setMobile(false)} className={item(location.pathname === n.to)}>
+                  <n.icon className="size-4" />
+                  {n.label}
+                </Link>
+              ))}
+            </nav>
+          )}
+          <p className="mt-auto flex items-center gap-2 px-3 pt-6 text-xs text-muted-foreground">
+            <UserCheck className="size-4" />
+            Griv · Saved in this browser
+          </p>
+        </aside>
+        <div className="min-w-0 flex-1">
+          <main className="mx-auto max-w-[1560px] px-5 py-7 md:px-10 md:py-9">{children}</main>
+          <footer className="mx-5 flex flex-wrap items-center justify-between gap-2 border-t border-border py-5 text-xs text-muted-foreground md:mx-10">
+            <span>Griv · Business, working together.</span>
+            <span>
+              Griv Production · Legal verification, credentials, and financial services require separate review
+            </span>
+          </footer>
+        </div>
       </div>
       <Dialog
         open={panel !== null}
@@ -342,14 +349,14 @@ export function Shell({ children }: { children: ReactNode }) {
             {panel === "profile"
               ? "Your Griv Account"
               : panel === "search"
-                ? "Find an operation"
+                ? "Jump to"
                 : "Notifications"}
           </DialogTitle>
           <DialogDescription>
             {panel === "profile"
               ? "Your personal Griv identity. Businesses and team assignments connect to this account."
               : panel === "search"
-                ? "Search operations available to your current assignment."
+                ? "Open any operation you have access to."
                 : "Recent updates for your Griv account."}
           </DialogDescription>
           {panel === "notices" && (
@@ -383,7 +390,7 @@ export function Shell({ children }: { children: ReactNode }) {
                       params={{ operationId: op.id }}
                       onClick={() => setPanel(null)}
                     >
-                      {op.name}
+                      <span className="min-w-0 truncate">{op.name}{op.place ? ` · ${op.place}` : ""}</span>
                       <ArrowUpRight />
                     </Link>
                   </Button>

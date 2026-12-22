@@ -27,6 +27,7 @@ import {
   type BusinessOnboardingDraft,
 } from "@/lib/onboarding";
 import { useAccountSession } from "./auth";
+import { operationsVisibleTo, roleInBusiness } from "@/lib/operations/scope";
 
 export type AccountBusiness = LocalBusiness;
 export type AccountLocation = LocalLocation;
@@ -189,6 +190,14 @@ export function useAccountWorkspace() {
       })
     : [];
 
+  // Everything this person may open across all their businesses, for the switcher and overview.
+  const accessibleOperations = operationsVisibleTo(userId, businesses, memberships, operations);
+  const canManage = (businessId: string) => {
+    const biz = businesses.find((b) => b.id === businessId);
+    const role = biz ? roleInBusiness(userId, biz, memberships) : null;
+    return role === "owner" || role === "manager";
+  };
+
   const refresh = async () => {
     // Local store updates synchronously via useSyncExternalStore
   };
@@ -210,6 +219,8 @@ export function useAccountWorkspace() {
     activeRole,
     canManageBusiness,
     visibleOperations,
+    accessibleOperations,
+    canManage,
     setActiveBusinessId: setActiveAccountBusinessId,
     refresh,
   };

@@ -86,3 +86,9 @@
 - [x] Owner task access, scoped team invitations and preserved role workflows.
 - [x] Included/optional/restricted features, separate compliance contexts, API requests and no merchant demo controls.
 - [x] Eni end-to-end browser checks, regression tests and visual verification.
+
+## Owner switcher and adaptive overview
+- [x] Connected Organisation / Business / Location / Operation switcher with search, kept in the page address.
+- [x] Adaptive overview: business compare table, side-by-side grid, focused operation view, Waiting longest and Needs you from recorded activity only.
+- [ ] Orders, Stock and Money pages across the current selection — not built; needs cross-operation pages.
+- [ ] "Late" order counts and full staff-on-shift figures — need promised times on orders and staff clock-in, which are not recorded yet.
